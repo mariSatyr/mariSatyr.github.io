@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>4-4 Rational Expressions: Step by Step</title>
+<style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#1d2733;--mut:#5a6878;--acc:#2358a6;--accbg:#e6eefb;--ok:#1b7a43;--okbg:#e3f5ea;--bd:#d5dce6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111821;--card:#1a2330;--ink:#e6ecf4;--mut:#9aa9bb;--acc:#7fb0ff;--accbg:#22314a;--ok:#6fd49a;--okbg:#17352644;--bd:#2f3c4e}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:1.35rem;margin:6px 0 2px}.sub{color:var(--mut);margin:0 0 12px;font-size:.95rem}
+#tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+#tabs button{min-width:44px;padding:8px 10px;border:1px solid var(--bd);background:var(--card);color:var(--ink);border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+#tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+#tabs button.done:not(.on){border-color:var(--ok);color:var(--ok)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px}
+.type{color:var(--mut);font-size:.85rem;text-transform:uppercase;letter-spacing:.05em}
+.prob{font-size:1.3rem;margin:6px 0 14px;font-family:Georgia,"Times New Roman",serif}
+.step{border-left:4px solid var(--acc);background:var(--accbg);padding:10px 12px;border-radius:0 8px 8px 0;margin:10px 0}
+.step small{color:var(--acc);font-weight:700;display:block}
+.m{font-family:Georgia,"Times New Roman",serif;font-size:1.25rem;margin-top:6px;overflow-x:auto;padding:2px 0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;font-size:.95em}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px 2px}.fr>span:last-child{padding:2px 4px 0}
+.ans{background:var(--okbg);border:2px solid var(--ok);border-radius:10px;padding:10px 12px;margin:12px 0}
+.ans b{color:var(--ok)}
+.nav{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.nav button{padding:10px 16px;border-radius:8px;border:1px solid var(--acc);font:inherit;font-weight:600;cursor:pointer;background:var(--card);color:var(--acc)}
+.nav button.p{background:var(--acc);color:#fff}.nav button:disabled{opacity:.4;cursor:default}
+.try{color:var(--mut);font-size:.95rem;margin:0 0 8px}
+</style></head><body><main>
+<h1>4-4 Adding &amp; Subtracting Rational Expressions</h1>
+<p class="sub">Pick a problem (3–14). Try each step on paper first, then reveal the next one.</p>
+<div id="tabs"></div><div class="card" id="c"></div>
+<script>
+const P=[
+{n:3,t:"Find the LCM",q:"2x² − 18 and 5x³ + 30x² + 45x",s:[
+"Factor each expression completely. Always pull out the greatest common factor first.",
+"Factor the first one (difference of squares).||2x² − 18 = 2(x² − 9) = 2(x − 3)(x + 3)",
+"Factor the second one (perfect square trinomial).||5x³ + 30x² + 45x = 5x(x² + 6x + 9) = 5x(x + 3)²",
+"The LCM uses every factor the greatest number of times it shows up in either expression: 2 and 5 (multiply them), x, (x − 3), and (x + 3) twice."],a:"10x(x − 3)(x + 3)²"},
+{n:4,t:"Find the sum",q:"{6y − 4|y² − 5} + {3y + 1|y² − 5}",s:[
+"The denominators are already the same, so keep the denominator and add the numerators.||{(6y − 4) + (3y + 1)|y² − 5}",
+"Combine like terms: 6y + 3y = 9y and −4 + 1 = −3.||{9y − 3|y² − 5}",
+"Check for simplifying: the numerator factors to 3(3y − 1), but y² − 5 does not factor, so nothing cancels."],a:"{9y − 3|y² − 5}  or  {3(3y − 1)|y² − 5}"},
+{n:5,t:"Find the sum",q:"{x + 2|x² + 4x + 4} + {2|x + 2}",s:[
+"Factor the first denominator. It is a perfect square trinomial.||x² + 4x + 4 = (x + 2)²",
+"Rewrite, then cancel one (x + 2) from the top and bottom of the first fraction.||{x + 2|(x + 2)²} = {1|x + 2}",
+"Now the denominators match. Add the numerators.||{1|x + 2} + {2|x + 2} = {3|x + 2}"],a:"{3|x + 2}   (x ≠ −2)"},
+{n:6,t:"Find the sum",q:"{4|x² − 25} + {6|x² + 6x + 5}",s:[
+"Factor both denominators.||x² − 25 = (x − 5)(x + 5)<br>x² + 6x + 5 = (x + 1)(x + 5)",
+"Build the LCD: use each factor once, and (x + 5) is shared.||LCD = (x − 5)(x + 5)(x + 1)",
+"Multiply each fraction by whatever factor it is missing. The first needs (x + 1), the second needs (x − 5).||{4(x + 1)|(x − 5)(x + 5)(x + 1)} + {6(x − 5)|(x − 5)(x + 5)(x + 1)}",
+"Add the numerators and simplify: 4x + 4 + 6x − 30.||{10x − 26|(x − 5)(x + 5)(x + 1)}",
+"Nothing cancels, so you are done. Factoring out 2 is optional."],a:"{10x − 26|(x − 5)(x + 5)(x + 1)}"},
+{n:7,t:"Find the difference",q:"−{2|n + 4} − {n²|n² − 16}",s:[
+"Factor the second denominator (difference of squares).||n² − 16 = (n − 4)(n + 4)",
+"The LCD is (n − 4)(n + 4). Only the first fraction needs a new factor, (n − 4).||−{2(n − 4)|(n − 4)(n + 4)} − {n²|(n − 4)(n + 4)}",
+"Combine over one denominator. Distribute the −2 carefully.||{−2n + 8 − n²|(n − 4)(n + 4)}",
+"Factor out −1 from the numerator, then factor the trinomial.||−n² − 2n + 8 = −(n² + 2n − 8) = −(n + 4)(n − 2)",
+"Cancel (n + 4) from the top and bottom.||{−(n − 2)|n − 4}"],a:"{−(n − 2)|n − 4}  or  {2 − n|n − 4}"},
+{n:8,t:"Find the difference",q:"{3|8x³y³} − {1|4xy}",s:[
+"Find the LCD. 8x³y³ already contains everything in 4xy, so the LCD is 8x³y³.",
+"What does 4xy need to become 8x³y³? Multiply by 2x²y².||{1|4xy} = {1 · 2x²y²|4xy · 2x²y²} = {2x²y²|8x³y³}",
+"Subtract the numerators.||{3 − 2x²y²|8x³y³}",
+"The numerator has no common factor with the denominator, so it is simplified."],a:"{3 − 2x²y²|8x³y³}"},
+{n:9,t:"Find the difference",q:"{y|4y + 8} − {1|y² + 2y}",s:[
+"Factor both denominators.||4y + 8 = 4(y + 2)<br>y² + 2y = y(y + 2)",
+"LCD = 4y(y + 2). The first fraction needs y, the second needs 4.||{y · y|4y(y + 2)} − {1 · 4|4y(y + 2)}",
+"Subtract the numerators.||{y² − 4|4y(y + 2)}",
+"Factor y² − 4 as a difference of squares, then cancel (y + 2).||{(y − 2)(y + 2)|4y(y + 2)} = {y − 2|4y}"],a:"{y − 2|4y}"},
+{n:10,t:"Simplify the complex fraction",q:"( {2|x} + 6 ) ÷ {1|y}   <span style='font-size:.8rem'>(the big fraction bar means divide)</span>",s:[
+"First, combine the top into one fraction. Write 6 as {6x|x}.||{2|x} + {6x|x} = {2 + 6x|x}",
+"Dividing by {1|y} means multiplying by its reciprocal, {y|1}.||{2 + 6x|x} · {y|1}",
+"Multiply across. You can factor out 2 if you like.||{y(6x + 2)|x} = {2y(3x + 1)|x}"],a:"{6xy + 2y|x}  or  {2y(3x + 1)|x}"},
+{n:11,t:"Simplify the complex fraction",q:"{x + 3|x − 3} ÷ {x² − 9|3x − 9}",s:[
+"Divide by a fraction by multiplying by its reciprocal (flip the bottom one).||{x + 3|x − 3} · {3x − 9|x² − 9}",
+"Factor what you can.||3x − 9 = 3(x − 3)<br>x² − 9 = (x − 3)(x + 3)",
+"Rewrite everything factored.||{(x + 3) · 3(x − 3)|(x − 3) · (x − 3)(x + 3)}",
+"Cancel (x + 3) and one (x − 3).||{3|x − 3}"],a:"{3|x − 3}   (x ≠ 3, −3)"},
+{n:12,t:"Simplify the complex fraction",q:"{5|x + 3} ÷ ( 2 + {1|x + 3} )",s:[
+"Combine the bottom into a single fraction. Write 2 as {2(x + 3)|x + 3}.||2 + {1|x + 3} = {2x + 6 + 1|x + 3} = {2x + 7|x + 3}",
+"Now divide: multiply the top by the reciprocal of the bottom.||{5|x + 3} · {x + 3|2x + 7}",
+"Cancel (x + 3).||{5|2x + 7}"],a:"{5|2x + 7}"},
+{n:13,t:"Word problem",q:"The park is 4 miles from the parking lot. Abdul takes the train in and the boat back. The boat averages 20 mph and the train is 10 mph faster. How long is the round trip?",s:[
+"Find the train’s speed.||20 + 10 = 30 mph",
+"Use time = distance ÷ speed for each leg.||Train: {4|30} = {2|15} hr<br>Boat: {4|20} = {1|5} hr",
+"Add the times with a common denominator of 15. This is adding rational numbers.||{2|15} + {3|15} = {5|15} = {1|3} hr",
+"Convert to minutes.||{1|3} hr × 60 = 20 min"],a:"{1|3} hour, or 20 minutes"},
+{n:14,t:"Explain",q:"What is the disadvantage of adding two rational expressions using a common denominator that is not the least common denominator?",s:[
+"Think about it: would the answer still be correct if you used a bigger common denominator? (Yes, it would.)",
+"So the problem is the extra work. A larger denominator means bigger expressions to multiply out, and more chances to make a mistake.",
+"The result also usually will not be in simplest form, so you have to factor and cancel common factors at the end."],a:"The answer is still right, but it is more work and usually has to be simplified afterward."}
+];
+const fmt=s=>s.replace(/\{([^{}|]+)\|([^{}|]+)\}/g,'<span class="fr"><span>$1</span><span>$2</span></span>');
+let cur=0,shown=[],done=new Set();
+P.forEach(()=>shown.push(1));
+const tabs=document.getElementById('tabs'),c=document.getElementById('c');
+function render(){
+ tabs.innerHTML='';
+ P.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p.n;b.className=(i==cur?'on ':'')+(done.has(i)?'done':'');b.onclick=()=>{cur=i;render()};tabs.appendChild(b)});
+ const p=P[cur],k=shown[cur],last=k>=p.s.length;
+ let h=`<div class="type">Problem ${p.n} · ${p.t}</div><div class="prob">${fmt(p.q)}</div><p class="try">Try it yourself first, then check each step.</p>`;
+ for(let i=0;i<k;i++){const [t,m]=p.s[i].split('||');h+=`<div class="step"><small>Step ${i+1}</small>${fmt(t)}${m?`<div class="m">${fmt(m)}</div>`:''}</div>`}
+ if(last){done.add(cur);h+=`<div class="ans"><b>Answer:</b> <span class="m">${fmt(p.a)}</span></div>`}
+ h+=`<div class="nav"><button id="bk" ${k<=1?'disabled':''}>Back</button><button class="p" id="nx" ${last?'disabled':''}>Next step</button>${last&&cur<P.length-1?'<button id="np">Next problem →</button>':''}</div>`;
+ c.innerHTML=h;
+ document.getElementById('bk').onclick=()=>{shown[cur]--;render()};
+ document.getElementById('nx').onclick=()=>{shown[cur]++;render()};
+ const np=document.getElementById('np');if(np)np.onclick=()=>{cur++;render();window.scrollTo(0,0)};
+}
+render();
+</script></main></body></html>
