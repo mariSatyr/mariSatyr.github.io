@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SOH CAH TOA Explorer</title>
+<style>
+:root{--bg:#f6f8fb;--card:#fff;--fg:#1c2733;--muted:#5d6b7a;--line:#c9d2dd;--grid:#e6ebf1;--band:rgba(106,63,181,.08);
+--opp:#d6452f;--adj:#2368c9;--hyp:#1f8a55;--acc:#6a3fb5;--sin:#e08a00;--cos:#0e9aa7;--tan:#c2257c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1620;--card:#18222e;--fg:#e8eef5;--muted:#9aa9ba;--line:#3a4958;--grid:#26323f;--band:rgba(183,155,255,.12);
+--opp:#ff7a63;--adj:#5aa2ff;--hyp:#4cc58a;--acc:#b79bff;--sin:#ffb347;--cos:#3fd0dd;--tan:#ff6fb0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1620;--card:#18222e;--fg:#e8eef5;--muted:#9aa9ba;--line:#3a4958;--grid:#26323f;--band:rgba(183,155,255,.12);
+--opp:#ff7a63;--adj:#5aa2ff;--hyp:#4cc58a;--acc:#b79bff;--sin:#ffb347;--cos:#3fd0dd;--tan:#ff6fb0;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:16px}
+h1{font-size:1.6rem;margin:4px 0 2px}
+.sub{color:var(--muted);margin:0 0 14px}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:920px){.grid{grid-template-columns:400px minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.card h2{font-size:1rem;margin:0 0 8px}
+canvas{display:block;width:100%}
+.g{touch-action:pan-y;cursor:ew-resize}
+.gc{border:2px solid var(--line);border-radius:10px;padding:4px;margin-bottom:8px;background:var(--card)}
+.gc.sel{border-color:var(--acc)}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0;flex-wrap:wrap}
+.row label{min-width:92px;font-weight:600}
+input[type=range]{flex:1;min-width:120px;accent-color:var(--acc)}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.ro{border:2px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;cursor:pointer}
+.ro.sel{border-color:var(--acc)}
+.ro b{font-size:1.05rem}
+.o{color:var(--opp);font-weight:700}.a{color:var(--adj);font-weight:700}.hy{color:var(--hyp);font-weight:700}
+.note{color:var(--muted);font-size:.92rem}
+ul{margin:6px 0 0;padding-left:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>SOH CAH TOA Explorer</h1>
+<p class="sub">Change the angle in the triangle and watch sine, cosine, and tangent move on the graphs. The x-axis is in radians.</p>
+<div class="grid">
+<div>
+ <div class="card">
+  <h2>Right triangle</h2>
+  <canvas id="tri"></canvas>
+  <div class="row"><label for="deg">Angle θ</label><input id="deg" type="range" min="1" max="89" value="30"></div>
+  <div class="row"><label for="hyp">Hypotenuse</label><input id="hyp" type="range" min="4" max="10" value="6"></div>
+  <div class="btns" id="sp"><button data-d="30">30°</button><button data-d="45">45°</button><button data-d="60">60°</button></div>
+  <p class="note" id="rad"></p>
+ </div>
+ <div class="card" style="margin-top:14px">
+  <h2>Pick a ratio (click a row)</h2>
+  <div class="ro" data-s="sin"><b>SOH</b> &nbsp;<span id="r-sin"></span></div>
+  <div class="ro" data-s="cos"><b>CAH</b> &nbsp;<span id="r-cos"></span></div>
+  <div class="ro" data-s="tan"><b>TOA</b> &nbsp;<span id="r-tan"></span></div>
+  <p class="note" id="ex"></p>
+ </div>
+</div>
+<div>
+ <div class="card">
+  <h2>Sine, cosine, and tangent, stacked (θ in radians)</h2>
+  <div class="gc" id="c-sin"><canvas class="g" id="g-sin"></canvas></div>
+  <div class="gc" id="c-cos"><canvas class="g" id="g-cos"></canvas></div>
+  <div class="gc" id="c-tan"><canvas class="g" id="g-tan"></canvas></div>
+  <p class="note">Click or drag on any graph to move θ. The shaded band (0 to π/2) is where a right triangle has angle θ. The graphs keep going to 2π.</p>
+ </div>
+ <div class="card" style="margin-top:14px">
+  <h2>Try this</h2>
+  <ul>
+   <li>Drag the hypotenuse slider. The sides change, but do sin θ, cos θ, and tan θ change? Why not?</li>
+   <li>At what angle are sin θ and cos θ equal? Where do their graphs cross?</li>
+   <li>Slide θ toward 90° (π/2). What happens to tan θ, and what does the dashed line on its graph mean?</li>
+   <li>Convert: radians = degrees × π/180. Check that 60° is π/3.</li>
+  </ul>
+ </div>
+</div>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id), PI=Math.PI;
+const cv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let deg=30,hyp=6,sel='sin';
+const EX={30:['1/2','√3/2','√3/3'],45:['√2/2','√2/2','1'],60:['√3/2','1/2','√3']};
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function radText(d){const g=gcd(d,180),p=d/g,q=180/g;return (p===1?'':p)+'π'+(q===1?'':'/'+q)}
+function fit(c,H){const r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;c.width=Math.round(r.width*d);c.height=Math.round(H*d);c.style.height=H+'px';const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return {x,w:r.width,H}}
+function txt(x,s,px,py,col,al,font){x.fillStyle=col;x.textAlign=al||'center';x.font=font||'13px system-ui,sans-serif';x.fillText(s,px,py)}
+function seg(x,a,b,col,w){x.strokeStyle=col;x.lineWidth=w;x.lineCap='round';x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()}
+
+function drawTri(){
+ const {x,w,H}=fit($('tri'),300), t=deg*PI/180, s=Math.sin(t), c=Math.cos(t);
+ const L=Math.min(235,w-90)*(hyp/10), adj=L*c, opp=L*s;
+ const A=[(w-adj)/2,H-42], B=[A[0]+adj,A[1]], C=[B[0],B[1]-opp];
+ const wd=n=>(sel==='sin'&&n!=='adj')||(sel==='cos'&&n!=='opp')||(sel==='tan'&&n!=='hyp')?6:2;
+ seg(x,B,C,cv('--opp'),wd('opp')); seg(x,A,B,cv('--adj'),wd('adj')); seg(x,A,C,cv('--hyp'),wd('hyp'));
+ x.strokeStyle=cv('--fg');x.lineWidth=1.5;x.strokeRect(B[0]-11,B[1]-11,11,11);
+ x.strokeStyle=cv('--acc');x.lineWidth=2;x.beginPath();x.arc(A[0],A[1],34,-t,0);x.stroke();
+ txt(x,'θ',A[0]+48,A[1]-8,cv('--acc'),'center','bold 15px system-ui');
+ const o=hyp*s, a=hyp*c;
+ txt(x,'opposite '+o.toFixed(2),B[0]+8,(B[1]+C[1])/2,cv('--opp'),'left','bold 13px system-ui');
+ txt(x,'adjacent '+a.toFixed(2),(A[0]+B[0])/2,A[1]+22,cv('--adj'),'center','bold 13px system-ui');
+ txt(x,'hypotenuse '+hyp.toFixed(2),(A[0]+B[0])/2-s*22,(A[1]+C[1])/2-c*22,cv('--hyp'),'center','bold 13px system-ui');
+}
+
+const GL=46,GR=14,GT=14,GB=26;
+function drawGraph(id,fn,lo,hi,col,name,ticks){
+ const {x,w,H}=fit($('g-'+id),id==='tan'?175:140), pw=w-GL-GR, ph=H-GT-GB;
+ const X=r=>GL+pw*r/(2*PI), Y=v=>GT+ph*(hi-Math.max(lo,Math.min(hi,v)))/(hi-lo);
+ x.fillStyle=cv('--band');x.fillRect(X(0),GT,X(PI/2)-X(0),ph);
+ for(let k=0;k<=8;k++){seg(x,[X(k*PI/4),GT],[X(k*PI/4),GT+ph],cv(k%2?'--grid':'--line'),1)}
+ ticks.forEach(v=>{seg(x,[GL,Y(v)],[GL+pw,Y(v)],cv(v===0?'--fg':'--grid'),v===0?1.4:1);txt(x,String(v),GL-6,Y(v)+4,cv('--muted'),'right','11px system-ui')});
+ ['0','π/2','π','3π/2','2π'].forEach((s,i)=>txt(x,s,X(i*PI/2),H-8,cv('--fg'),'center','12px system-ui'));
+ if(id==='tan'){x.setLineDash([5,4]);[PI/2,3*PI/2].forEach(r=>seg(x,[X(r),GT],[X(r),GT+ph],cv('--muted'),1.2));x.setLineDash([])}
+ x.strokeStyle=cv('--'+id);x.lineWidth=sel===id?3.5:2.2;x.beginPath();
+ let pen=false,pv=0;
+ for(let px=0;px<=pw;px++){const v=fn(2*PI*px/pw);
+  if(!isFinite(v)||Math.abs(v)>hi*1.6||(pen&&Math.abs(v-pv)>hi*2)){pen=false;pv=v;continue}
+  if(!pen){x.moveTo(GL+px,Y(v));pen=true}else x.lineTo(GL+px,Y(v));pv=v}
+ x.stroke();
+ txt(x,name,GL+pw-4,GT+14,cv('--'+id),'right','bold 14px system-ui');
+ const t=deg*PI/180, v=fn(t);
+ x.setLineDash([4,3]);seg(x,[X(t),GT],[X(t),GT+ph],cv('--acc'),1.6);x.setLineDash([]);
+ x.fillStyle=cv('--acc');x.beginPath();x.arc(X(t),Y(v),5,0,2*PI);x.fill();
+ const ty=Math.max(GT+14,Math.min(GT+ph-6,Y(v)-9));
+ txt(x,id+' θ = '+(Math.abs(v)>99?v.toFixed(0):v.toFixed(3)),X(t)+10,ty,cv('--fg'),'left','bold 12px system-ui');
+}
+
+function update(){
+ const t=deg*PI/180, s=Math.sin(t), c=Math.cos(t), tn=Math.tan(t), o=hyp*s, a=hyp*c;
+ $('deg').value=deg; $('hyp').value=hyp;
+ $('rad').innerHTML='θ = <b>'+deg+'°</b> = <b>'+radText(deg)+' rad</b> ≈ '+t.toFixed(4)+' rad';
+ $('r-sin').innerHTML='sin θ = <span class="o">opposite</span> ÷ <span class="hy">hypotenuse</span> = '+o.toFixed(2)+' ÷ '+hyp.toFixed(2)+' = <b>'+s.toFixed(3)+'</b>';
+ $('r-cos').innerHTML='cos θ = <span class="a">adjacent</span> ÷ <span class="hy">hypotenuse</span> = '+a.toFixed(2)+' ÷ '+hyp.toFixed(2)+' = <b>'+c.toFixed(3)+'</b>';
+ $('r-tan').innerHTML='tan θ = <span class="o">opposite</span> ÷ <span class="a">adjacent</span> = '+o.toFixed(2)+' ÷ '+a.toFixed(2)+' = <b>'+tn.toFixed(3)+'</b>';
+ $('ex').textContent=EX[deg]?'Exact values at '+deg+'°: sin = '+EX[deg][0]+', cos = '+EX[deg][1]+', tan = '+EX[deg][2]:'Tip: try the 30°, 45°, and 60° buttons to see exact values.';
+ document.querySelectorAll('.ro').forEach(e=>e.classList.toggle('sel',e.dataset.s===sel));
+ ['sin','cos','tan'].forEach(k=>$('c-'+k).classList.toggle('sel',k===sel));
+ document.querySelectorAll('#sp button').forEach(b=>b.classList.toggle('on',+b.dataset.d===deg));
+ drawTri();
+ drawGraph('sin',Math.sin,-1.25,1.25,'sin','y = sin θ',[-1,0,1]);
+ drawGraph('cos',Math.cos,-1.25,1.25,'cos','y = cos θ',[-1,0,1]);
+ drawGraph('tan',Math.tan,-4,4,'tan','y = tan θ',[-4,-2,0,2,4]);
+}
+$('deg').oninput=e=>{deg=+e.target.value;update()};
+$('hyp').oninput=e=>{hyp=+e.target.value;update()};
+document.querySelectorAll('#sp button').forEach(b=>b.onclick=()=>{deg=+b.dataset.d;update()});
+document.querySelectorAll('.ro').forEach(e=>e.onclick=()=>{sel=e.dataset.s;update()});
+['sin','cos','tan'].forEach(k=>{const c=$('g-'+k);
+ const mv=e=>{const r=c.getBoundingClientRect(),pw=r.width-GL-GR,rad=(e.clientX-r.left-GL)/pw*2*PI;deg=Math.max(1,Math.min(89,Math.round(rad*180/PI)));sel=k;update()};
+ c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);mv(e)});
+ c.addEventListener('pointermove',e=>{if(e.buttons)mv(e)})});
+window.addEventListener('resize',update);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',update);
+update();
+</script>
+</body>
+</html>
