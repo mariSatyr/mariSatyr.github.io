@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Two-Step Equations: Step by Step</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1d2433;--mu:#5d6779;--ac:#3b5bdb;--ok:#2b8a3e;--bad:#c92a2a;--bd:#d9deea;--hl:#edf2ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171f;--card:#1e2330;--tx:#e8ecf5;--mu:#9aa4b8;--ac:#8fa8ff;--ok:#69db7c;--bad:#ff8787;--bd:#32394b;--hl:#262d44;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171f;--card:#1e2330;--tx:#e8ecf5;--mu:#9aa4b8;--ac:#8fa8ff;--ok:#69db7c;--bad:#ff8787;--bd:#32394b;--hl:#262d44;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0}
+.sub{color:var(--mu);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px;margin-bottom:16px}
+.grid button{padding:10px 0;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font-size:1rem;cursor:pointer}
+.grid button.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.grid button.done::after{content:" ✓";color:var(--ok);font-size:.8em}
+.grid button.on.done::after{color:var(--bg)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px}
+.eq{font-size:1.7rem;text-align:center;padding:14px;background:var(--hl);border-radius:12px;margin:8px 0 14px;overflow-x:auto}
+.f{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em;font-size:.9em;line-height:1.2}
+.f span:first-child{border-bottom:2px solid currentColor;padding:0 .2em}
+.step{border-left:4px solid var(--ac);padding:8px 12px;margin:10px 0;background:var(--hl);border-radius:0 10px 10px 0}
+.step b{color:var(--ac)}
+.step .e{font-size:1.25rem;margin-top:4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+input{font-size:1.1rem;padding:8px 10px;width:110px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+.btn{padding:10px 16px;border-radius:10px;border:0;background:var(--ac);color:var(--bg);font-size:1rem;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+.msg{font-weight:600}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.final{border:2px solid var(--ok);border-radius:12px;padding:10px 14px;margin-top:12px;font-weight:600}
+.tip{color:var(--mu);font-size:.95rem}
+</style></head><body><main>
+<h1>Two-Step Equations</h1>
+<p class="sub">Pick a problem. Try it yourself first, then reveal one step at a time.</p>
+<div class="grid" id="grid"></div>
+<div class="card" id="card"></div>
+</main>
+<script>
+const F=(n,d)=>`<span class="f"><span>${n}</span><span>${d}</span></span>`;
+const N=x=>String(x).replace('-','−');
+const sg=c=>c<0?`− ${-c}`:`+ ${c}`;
+// [var, display, kind, m (coef or divisor), c, r, flipped, answer]
+const P=[
+['a','6 = '+F('a',4)+' + 2','div',4,2,6,1,16],
+['x','−6 + '+F('x',4)+' = −5','div',4,-6,-5,0,4],
+['x','9x − 7 = −7','mul',9,-7,-7,0,0],
+['n','0 = 4 + '+F('n',5),'div',5,4,0,1,-20],
+['r','−4 = '+F('r',20)+' − 5','div',20,-5,-4,1,20],
+['x','−1 = '+F('5 + x',6),'frac',6,5,-1,1,-11],
+['v',F('v + 9',3)+' = 8','frac',3,9,8,0,15],
+['n','2(n + 5) = −2','dist',2,5,-2,0,-6],
+['x','−9x + 1 = −80','mul',-9,1,-80,0,9],
+['n','−6 = '+F('n',2)+' − 10','div',2,-10,-6,1,8],
+['v','−2 = 2 + '+F('v',4),'div',4,2,-2,1,-16],
+['x','144 = −12(x + 5)','dist',-12,5,144,1,-17],
+['m','−15 = −4m + 5','mul',-4,5,-15,1,5],
+['v','10 − 6v = −104','mul',-6,10,-104,0,19],
+['n','8n + 7 = 31','mul',8,7,31,0,3],
+['x','−9x − 13 = −103','mul',-9,-13,-103,0,10],
+['n',F('n + 5','−16')+' = −1','frac',-16,5,-1,0,11],
+['m','−10 = −10 + 7m','mul',7,-10,-10,1,0],
+['k','−10 = 10(k − 9)','dist',10,-9,-10,1,8],
+['m',F('m',9)+' − 1 = −2','div',9,-1,-2,0,-9],
+['n','9 + 9n = 9','mul',9,9,9,0,0],
+['k','7(9 + k) = 84','dist',7,9,84,0,3],
+['b','8 + '+F('b','−4')+' = 5','div',-4,8,5,0,12],
+['x','−243 = −9(10 + x)','dist',-9,10,-243,1,17]
+];
+const undo=(c,r)=>`${c<0?'Add '+(-c)+' to':'Subtract '+c+' from'} both sides to undo the ${c<0?'− '+(-c):'+ '+c}: ${N(r)} ${c<0?'+':'−'} ${Math.abs(c)} = ${N(r-c)}.`;
+function steps(p){
+ const [v,,k,m,c,r,,ans]=p, s=[];
+ if(k==='mul'){
+  s.push([undo(c,r),`${N(m)}${v} = ${N(r-c)}`]);
+  s.push([`${v} is multiplied by ${N(m)}, so divide both sides by ${N(m)}.`,`${v} = ${N(r-c)} ÷ ${N(m)} = ${N(ans)}`]);
+ }else if(k==='div'){
+  s.push([undo(c,r),F(v,N(m))+` = ${N(r-c)}`]);
+  s.push([`${v} is divided by ${N(m)}, so multiply both sides by ${N(m)}.`,`${v} = ${N(r-c)} × ${N(m)} = ${N(ans)}`]);
+ }else if(k==='frac'){
+  s.push([`The whole top (${v} ${sg(c)}) is divided by ${N(m)}. Multiply both sides by ${N(m)}: ${N(r)} × ${N(m)} = ${N(r*m)}.`,`${v} ${sg(c)} = ${N(r*m)}`]);
+  s.push([undo(c,r*m),`${v} = ${N(r*m-c)}`]);
+ }else{
+  s.push([`${N(m)} multiplies the whole group. Divide both sides by ${N(m)}: ${N(r)} ÷ ${N(m)} = ${N(r/m)}.`,`${v} ${sg(c)} = ${N(r/m)}`]);
+  s.push([undo(c,r/m),`${v} = ${N(r/m-c)}`]);
+ }
+ const f={mul:m*ans+c,div:ans/m+c,frac:(ans+c)/m,dist:m*(ans+c)}[k];
+ s.push([`Check: put ${N(ans)} in for ${v} in the original equation. The side with ${v} comes out to ${N(f)}, which matches ${N(r)}.`,`${N(f)} = ${N(r)} ✓`]);
+ return s;
+}
+let cur=0,shown=0;const done=new Set();
+const grid=document.getElementById('grid'),card=document.getElementById('card');
+P.forEach((_,i)=>{const b=document.createElement('button');b.textContent=i+1;b.onclick=()=>open(i);grid.appendChild(b)});
+function open(i){cur=i;shown=0;draw()}
+function draw(){
+ [...grid.children].forEach((b,i)=>{b.className=(i===cur?'on ':'')+(done.has(i)?'done':'')});
+ const p=P[cur],S=steps(p);
+ let h=`<div class="tip">Problem ${cur+1} of 24</div><div class="eq">${p[1]}</div>`;
+ h+=`<div class="tip">Goal: get <b>${p[0]}</b> alone on one side. Work backwards: undo the operation that was done <i>last</i> first.${p[6]?' (The variable is on the right side here. That is fine, solve the same way.)':''}</div>`;
+ h+=`<div class="row"><label>Your answer: ${p[0]} = <input id="in" inputmode="text" autocomplete="off"></label><button class="btn" id="chk">Check</button></div><div class="msg" id="msg"></div>`;
+ S.slice(0,shown).forEach((s,j)=>{h+=`<div class="step"><b>${j===S.length-1?'Check':'Step '+(j+1)}:</b> ${s[0]}<div class="e">${s[1]}</div></div>`});
+ if(shown>=S.length)h+=`<div class="final">Answer: ${p[0]} = ${N(p[7])}</div>`;
+ h+=`<div class="row">`;
+ if(shown<S.length)h+=`<button class="btn" id="nx">${shown?'Show next step':'Show me the first step'}</button>`;
+ if(shown)h+=`<button class="btn alt" id="rs">Start over</button>`;
+ if(cur<23)h+=`<button class="btn alt" id="np">Next problem →</button>`;
+ h+=`</div>`;
+ card.innerHTML=h;
+ document.getElementById('chk').onclick=()=>{
+  const t=document.getElementById('in').value.replace('−','-').trim(),m=document.getElementById('msg');
+  if(t===''){m.textContent='Type your answer first.';m.className='msg';return}
+  if(Number(t)===p[7]){m.textContent='Correct! Nice work. 🎉';m.className='msg ok';done.add(cur);
+   [...grid.children][cur].className='on done'}
+  else{m.textContent='Not quite. Try again, or reveal a step for help.';m.className='msg bad'}
+ };
+ const nx=document.getElementById('nx');if(nx)nx.onclick=()=>{shown++;if(shown>=S.length)done.add(cur);draw()};
+ const rs=document.getElementById('rs');if(rs)rs.onclick=()=>{shown=0;draw()};
+ const np=document.getElementById('np');if(np)np.onclick=()=>open(cur+1);
+}
+draw();
+</script></body></html>
