@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoltWise — Real-World Home Electricity & 24-Hour Load Simulator</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* Range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      background: #059669;
+      margin-top: -5px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background: #047857;
+    }
+    /* Prevent text selection while dragging schedule cells */
+    .no-select {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .meter-pulse {
+      animation: pulse-glow 1.5s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+  <!-- Top Navigation & Brand Header -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-950/50">
+            <!-- Lightning Bolt SVG -->
+            <svg class="w-6 h-6 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">VoltWise</h1>
+              <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Live Grid Sim</span>
+            </div>
+            <p class="text-xs text-slate-400 hidden sm:block">Real-World Appliance Cost &amp; 24-Hour Load Profile Simulator</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode Switcher Tabs -->
+      <nav class="flex bg-slate-800/90 p-1 rounded-xl border border-slate-700/80 self-start md:self-auto w-full md:w-auto" aria-label="Simulator Modes">
+        <button id="tab-mode-1" onclick="switchMode('calculator')" class="flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-emerald-500 text-slate-950 shadow-sm">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+          <span>1. Appliance Cost Calculator</span>
+        </button>
+        <button id="tab-mode-2" onclick="switchMode('timeline')" class="flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-300 hover:text-white">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>2. 24-Hour Day Timeline</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- SHARED RATE & TARIFF CONFIGURATION PANEL -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            Utility Rate &amp; Time-of-Use (TOU) Tariff Settings
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">Select your regional electricity rate or customize $/kWh and peak-hour multipliers (applies to both modes).</p>
+        </div>
+
+        <!-- Regional Rate Presets -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="applyRatePreset('us')" id="preset-us" class="rate-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-emerald-50 border-emerald-500 text-emerald-800">
+            US Avg ($0.18/kWh)
+          </button>
+          <button onclick="applyRatePreset('nyc')" id="preset-nyc" class="rate-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100">
+            NYC / ConEd ($0.39/kWh)
+          </button>
+          <button onclick="applyRatePreset('hydro')" id="preset-hydro" class="rate-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100">
+            Low / Hydro ($0.12/kWh)
+          </button>
+          <button onclick="applyRatePreset('cahi')" id="preset-cahi" class="rate-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100">
+            High / CA-HI ($0.42/kWh)
+          </button>
+        </div>
+      </div>
+
+      <!-- Detailed Tariff Controls Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4">
+        <!-- Base Electricity Rate ($/kWh) -->
+        <div class="bg-slate-50/80 rounded-xl p-3.5 border border-slate-200/70">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="base-rate-slider" class="text-xs font-semibold text-slate-700">Base Rate ($/kWh)</label>
+            <div class="flex items-center bg-white border border-slate-300 rounded-lg px-2 py-0.5">
+              <span class="text-xs font-mono text-slate-500">$</span>
+              <input id="base-rate-input" type="number" step="0.01" min="0.05" max="0.80" value="0.18"
+                oninput="updateBaseRateFromInput(this.value)"
+                class="w-14 text-right font-mono text-sm font-bold text-slate-900 focus:outline-none" />
+            </div>
+          </div>
+          <input id="base-rate-slider" type="range" min="0.05" max="0.60" step="0.01" value="0.18"
+            oninput="updateBaseRateFromSlider(this.value)" class="w-full" />
+          <div class="flex justify-between text-[10px] text-slate-400 font-mono mt-1">
+            <span>$0.05</span>
+            <span>$0.30</span>
+            <span>$0.60</span>
+          </div>
+        </div>
+
+        <!-- Monthly Fixed Base / Customer Charge -->
+        <div class="bg-slate-50/80 rounded-xl p-3.5 border border-slate-200/70">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="fixed-charge-input" class="text-xs font-semibold text-slate-700">Fixed Monthly Fee</label>
+            <div class="flex items-center bg-white border border-slate-300 rounded-lg px-2 py-0.5">
+              <span class="text-xs font-mono text-slate-500">$</span>
+              <input id="fixed-charge-input" type="number" step="1" min="0" max="100" value="15"
+                oninput="updateFixedCharge(this.value)"
+                class="w-12 text-right font-mono text-sm font-bold text-slate-900 focus:outline-none" />
+              <span class="text-[11px] text-slate-400 ml-1">/mo</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-snug mt-2">
+            Basic service &amp; grid delivery fee billed monthly regardless of kWh used.
+          </p>
+        </div>
+
+        <!-- Time-of-Use (TOU) Rate Toggle -->
+        <div class="bg-slate-50/80 rounded-xl p-3.5 border border-slate-200/70 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xs font-semibold text-slate-700 block">Time-of-Use (TOU) Pricing</span>
+              <span class="text-[11px] text-slate-500">Peak vs. Off-Peak rates</span>
+            </div>
+            <button id="tou-toggle-btn" onclick="toggleTOU()" role="switch" aria-checked="false"
+              class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-300 transition-colors duration-200 ease-in-out focus:outline-none">
+              <span id="tou-toggle-knob" class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-0"></span>
+            </button>
+          </div>
+          <div id="tou-status-badge" class="mt-2 text-[11px] font-medium text-slate-500 bg-white px-2.5 py-1 rounded-lg border border-slate-200">
+            Flat rate active all 24 hours
+          </div>
+        </div>
+
+        <!-- TOU Plan Selector (Active when TOU enabled) -->
+        <div id="tou-plan-card" class="bg-slate-50/80 rounded-xl p-3.5 border border-slate-200/70 opacity-60 transition-opacity">
+          <label for="tou-plan-select" class="text-xs font-semibold text-slate-700 block mb-1.5">TOU Schedule Plan</label>
+          <select id="tou-plan-select" onchange="updateTOUPlan(this.value)" disabled
+            class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:border-emerald-500">
+            <option value="evening">Evening Peak (4 PM–9 PM: 1.6x | Off: 0.85x)</option>
+            <option value="coned">ConEd Style (8 AM–12 AM: 1.35x | Night: 0.55x)</option>
+          </select>
+          <p id="tou-rate-preview" class="text-[11px] font-mono text-slate-500 mt-2">
+            Enable TOU to see peak $/kWh
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODE 1: APPLIANCE USAGE & COST CALCULATOR                             -->
+    <!-- ===================================================================== -->
+    <div id="view-calculator" class="space-y-6">
+
+      <!-- Real-Time KPI Summary Cards -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Daily Usage & Cost -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Daily Estimate</span>
+            <span class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+              </svg>
+            </span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="kpi-daily-cost" class="text-2xl sm:text-3xl font-extrabold font-mono text-slate-900">$0.00</span>
+            <span class="text-xs font-medium text-slate-500">/ day</span>
+          </div>
+          <div class="mt-1.5 flex items-center justify-between text-xs">
+            <span id="kpi-daily-kwh" class="font-mono font-semibold text-emerald-700">0.0 kWh / day</span>
+            <span id="kpi-eff-rate" class="text-slate-400">@ $0.18/kWh</span>
+          </div>
+        </div>
+
+        <!-- Monthly Usage & Cost -->
+        <div class="bg-slate-900 text-white rounded-2xl border border-slate-800 p-4 sm:p-5 shadow-md relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Monthly Bill (30 Days)</span>
+            <span class="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-300">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
+              </svg>
+            </span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="kpi-monthly-cost" class="text-2xl sm:text-3xl font-extrabold font-mono text-white">$0.00</span>
+            <span class="text-xs font-medium text-slate-400">/ mo</span>
+          </div>
+          <div class="mt-1.5 flex items-center justify-between text-xs">
+            <span id="kpi-monthly-kwh" class="font-mono font-semibold text-emerald-400">0 kWh / mo</span>
+            <span id="kpi-fixed-note" class="text-slate-400">incl. $15 fee</span>
+          </div>
+        </div>
+
+        <!-- Yearly Projection -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Annual Projection</span>
+            <span class="p-1.5 rounded-lg bg-amber-50 text-amber-600">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="kpi-yearly-cost" class="text-2xl sm:text-3xl font-extrabold font-mono text-slate-900">$0</span>
+            <span class="text-xs font-medium text-slate-500">/ yr</span>
+          </div>
+          <div class="mt-1.5 flex items-center justify-between text-xs">
+            <span id="kpi-yearly-kwh" class="font-mono font-semibold text-slate-700">0 kWh / yr</span>
+            <span class="text-slate-400">365 days</span>
+          </div>
+        </div>
+
+        <!-- Carbon Footprint & Top Consumer -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Carbon Footprint</span>
+            <span class="p-1.5 rounded-lg bg-teal-50 text-teal-600">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="kpi-co2-lbs" class="text-2xl sm:text-3xl font-extrabold font-mono text-slate-900">0</span>
+            <span class="text-xs font-medium text-slate-500">lbs CO₂ / mo</span>
+          </div>
+          <div class="mt-1.5 flex items-center justify-between text-xs">
+            <span id="kpi-top-consumer" class="truncate text-slate-600 font-medium">Top: —</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Two-Column Workspace: Active Home Appliances + Cost Breakdown & Library -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left 7 Cols: Active Household Appliances List -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Your Active Household Appliances</h3>
+                <p class="text-xs text-slate-500">Adjust quantity, wattage, hours/day, or days/week to see live bill impact.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="loadHouseholdPreset('apartment')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                  1BR Apt
+                </button>
+                <button onclick="loadHouseholdPreset('family')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                  Family Home
+                </button>
+                <button onclick="clearAllAppliances()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-600 transition">
+                  Clear
+                </button>
+              </div>
+            </div>
+
+            <!-- Active Appliances List Container -->
+            <div id="active-appliances-list" class="divide-y divide-slate-100 max-h-[680px] overflow-y-auto">
+              <!-- Dynamically rendered appliance cards -->
+            </div>
+          </div>
+
+          <!-- Custom Appliance Builder -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5">
+            <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">+</span>
+              Add Custom Electrical Appliance
+            </h3>
+            <form onsubmit="handleAddCustomAppliance(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div class="sm:col-span-4">
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Appliance Name</label>
+                <input id="custom-name" type="text" required placeholder="e.g., Dehumidifier"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-emerald-500" />
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Power (Watts)</label>
+                <input id="custom-watts" type="number" required min="1" max="25000" placeholder="500"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:border-emerald-500" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Qty</label>
+                <input id="custom-qty" type="number" required min="1" max="50" value="1"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:border-emerald-500" />
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Hours / Day</label>
+                <input id="custom-hours" type="number" required min="0.1" max="24" step="0.1" value="4"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:border-emerald-500" />
+              </div>
+              <div class="sm:col-span-12 flex justify-end pt-1">
+                <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+                  Add to Home Calculator
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: Visual Cost Breakdown + Quick-Add Appliance Library -->
+        <div class="lg:col-span-5 space-y-6">
+
+          <!-- Cost Share Visual Breakdown Card -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Monthly Bill Breakdown</h3>
+                <p class="text-xs text-slate-500">Where your electricity dollars go each month</p>
+              </div>
+              <span id="breakdown-total-badge" class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800">$0.00/mo</span>
+            </div>
+
+            <!-- Stacked Horizontal Proportional Bar -->
+            <div id="stacked-cost-bar" class="w-full h-4 rounded-full bg-slate-100 overflow-hidden flex gap-0.5 mb-4">
+              <!-- Segments injected via JS -->
+            </div>
+
+            <!-- Ranked Breakdown List -->
+            <div id="cost-breakdown-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+              <!-- Ranked items injected via JS -->
+            </div>
+          </div>
+
+          <!-- Pre-loaded Realistic Appliance Library -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Appliance Library</h3>
+                <p class="text-xs text-slate-500">Click any appliance to add it to your active home</p>
+              </div>
+              <select id="library-category-filter" onchange="renderApplianceLibrary()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none">
+                <option value="all">All Categories</option>
+                <option value="HVAC">Heating &amp; Cooling</option>
+                <option value="Kitchen">Kitchen</option>
+                <option value="Laundry">Laundry &amp; Water</option>
+                <option value="Electronics">Lighting &amp; Tech</option>
+                <option value="EV">EV &amp; Garage</option>
+              </select>
+            </div>
+
+            <div id="appliance-library-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[380px] overflow-y-auto pr-1">
+              <!-- Library buttons injected via JS -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODE 2: 24-HOUR DAY-IN-THE-LIFE LOAD & COST SIMULATOR                 -->
+    <!-- ===================================================================== -->
+    <div id="view-timeline" class="hidden space-y-6">
+
+      <!-- Top Control & Smart Meter Live Simulation Bar -->
+      <section class="bg-slate-900 text-white rounded-2xl border border-slate-800 p-4 sm:p-6 shadow-lg">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-slate-800">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 meter-pulse"></span>
+              <h2 class="text-lg font-extrabold tracking-tight">24-Hour Smart Meter &amp; Load Simulator</h2>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">
+              Schedule when appliances run across 24 hours (e.g., Lights 6 PM–11 PM) and scrub through the day to watch kW demand &amp; costs evolve.
+            </p>
+          </div>
+
+          <!-- Day Scenario Presets -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-1">Day Presets:</span>
+            <button onclick="applyDayPreset('weekday')" id="day-preset-weekday" class="day-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500 text-slate-950 transition">
+              Typical Weekday
+            </button>
+            <button onclick="applyDayPreset('summer')" id="day-preset-summer" class="day-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+              Hot Summer Day
+            </button>
+            <button onclick="applyDayPreset('wfh')" id="day-preset-wfh" class="day-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+              Work From Home
+            </button>
+            <button onclick="applyDayPreset('saver')" id="day-preset-saver" class="day-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+              Peak-Shifting Saver
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Smart Meter Readout + Play/Scrub Controls -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-5 items-center">
+          <!-- Play Controls & Hour Scrubber -->
+          <div class="lg:col-span-5 bg-slate-800/70 rounded-xl p-4 border border-slate-700/80 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <button id="play-day-btn" onclick="togglePlayDay()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow transition">
+                  <svg id="play-icon" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+                  </svg>
+                  <span id="play-day-label">Play 24h Day</span>
+                </button>
+                <button onclick="resetPlayDay()" class="px-2.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold transition">
+                  Reset
+                </button>
+              </div>
+              <div class="text-right">
+                <span class="text-[11px] uppercase tracking-wider text-slate-400 block">Simulated Clock</span>
+                <span id="sim-clock-display" class="font-mono text-lg font-extrabold text-emerald-400">6:00 PM</span>
+              </div>
+            </div>
+
+            <div>
+              <input id="hour-scrubber" type="range" min="0" max="23" step="1" value="18"
+                oninput="setSimulatedHour(parseInt(this.value))" class="w-full" />
+              <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1">
+                <span>12 AM</span>
+                <span>6 AM</span>
+                <span>12 PM</span>
+                <span>6 PM</span>
+                <span>11 PM</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Digital Smart-Meter Metrics -->
+          <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-slate-800/70 rounded-xl p-3.5 border border-slate-700/80">
+              <span class="text-[11px] font-semibold text-slate-400 block">Live Power Draw</span>
+              <span id="meter-live-kw" class="font-mono text-xl sm:text-2xl font-extrabold text-amber-400 mt-1 block">0.00 kW</span>
+              <span id="meter-rate-period" class="text-[11px] text-slate-400 mt-0.5 block">Standard Rate</span>
+            </div>
+
+            <div class="bg-slate-800/70 rounded-xl p-3.5 border border-slate-700/80">
+              <span class="text-[11px] font-semibold text-slate-400 block">This Hour Cost</span>
+              <span id="meter-hour-cost" class="font-mono text-xl sm:text-2xl font-extrabold text-white mt-1 block">$0.00</span>
+              <span id="meter-hour-rate" class="text-[11px] font-mono text-slate-400 mt-0.5 block">@ $0.18/kWh</span>
+            </div>
+
+            <div class="bg-slate-800/70 rounded-xl p-3.5 border border-slate-700/80">
+              <span class="text-[11px] font-semibold text-slate-400 block">Cumulative (to hr)</span>
+              <span id="meter-cum-cost" class="font-mono text-xl sm:text-2xl font-extrabold text-emerald-400 mt-1 block">$0.00</span>
+              <span id="meter-cum-kwh" class="text-[11px] font-mono text-slate-400 mt-0.5 block">0.0 kWh used</span>
+            </div>
+
+            <div class="bg-slate-800/70 rounded-xl p-3.5 border border-slate-700/80">
+              <span class="text-[11px] font-semibold text-slate-400 block">Full 24h Day Total</span>
+              <span id="meter-full-day-cost" class="font-mono text-xl sm:text-2xl font-extrabold text-white mt-1 block">$0.00</span>
+              <span id="meter-full-day-kwh" class="text-[11px] font-mono text-slate-400 mt-0.5 block">0.0 kWh / 24h</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Appliances at Selected Hour Pills -->
+        <div class="mt-4 pt-3 border-t border-slate-800/80 flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold text-slate-400">Running at <strong id="active-hour-label" class="text-white">6:00 PM</strong>:</span>
+          <div id="active-hour-pills" class="flex flex-wrap gap-1.5">
+            <!-- Active appliance badges injected via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 24-Hour Load Curve & Hourly Cost Visualization Chart -->
+      <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">24-Hour Demand Curve (kW) &amp; Hourly Cost ($)</h3>
+            <p class="text-xs text-slate-500">Click any hour bar to inspect that hour on the smart meter. Shaded amber zones indicate TOU Peak hours when enabled.</p>
+          </div>
+          <div class="flex items-center gap-4 text-xs font-medium">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span> Off-Peak / Standard Load</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-amber-500 inline-block"></span> TOU Peak Load</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-slate-900 inline-block"></span> Selected Hour</span>
+          </div>
+        </div>
+
+        <!-- Responsive Chart Container -->
+        <div class="relative w-full h-64 sm:h-72">
+          <canvas id="load-curve-canvas" class="w-full h-full block cursor-pointer"></canvas>
+        </div>
+      </section>
+
+      <!-- Interactive 24-Hour Gantt / Appliance Schedule Matrix -->
+      <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Interactive 24-Hour Appliance Schedule Grid</h3>
+            <p class="text-xs text-slate-500">Click or click-and-drag across hour blocks (12 AM to 11 PM) to turn appliances ON or OFF during specific hours.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="addTimelineApplianceModal()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+              + Add Appliance Row
+            </button>
+          </div>
+        </div>
+
+        <!-- Horizontal Scrollable Schedule Table -->
+        <div class="overflow-x-auto no-select">
+          <table class="w-full border-collapse min-w-[920px]">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-mono text-slate-500">
+                <th class="text-left py-2.5 px-4 font-sans text-xs font-bold text-slate-700 sticky left-0 bg-slate-50 z-10 w-56 border-r border-slate-200">
+                  Appliance &amp; Power
+                </th>
+                <!-- 24 Hour Column Headers injected via JS -->
+                <th id="schedule-hours-header" colspan="24" class="p-0"></th>
+                <th class="text-right py-2.5 px-3 font-sans text-xs font-bold text-slate-700 w-24 border-l border-slate-200">
+                  24h Cost
+                </th>
+              </tr>
+            </thead>
+            <tbody id="schedule-grid-body" class="divide-y divide-slate-100 text-xs">
+              <!-- Rows injected via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <!-- Custom Modal for Adding Appliance to 24-Hour Timeline (Zero alert/confirm) -->
+  <div id="timeline-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Add Appliance to 24-Hour Schedule</h3>
+        <button onclick="closeTimelineModal()" class="text-slate-400 hover:text-slate-700 p-1">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Choose Preset or Enter Custom</label>
+          <select id="modal-appliance-preset" onchange="fillModalFromPreset(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+            <option value="">-- Select from common appliances --</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Name</label>
+            <input id="modal-app-name" type="text" placeholder="Space Heater" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Total Watts</label>
+            <input id="modal-app-watts" type="number" placeholder="1500" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Start Hour</label>
+            <select id="modal-start-hour" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">End Hour (inclusive)</label>
+            <select id="modal-end-hour" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono"></select>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeTimelineModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+        <button onclick="confirmAddTimelineAppliance()" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white">Add to Schedule</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-banner" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-xs font-semibold flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toast-message">Updated</span>
+  </div>
+
+  <!-- Footer -->
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 text-center text-xs text-slate-400 border-t border-slate-200/70 mt-8">
+    VoltWise Home Energy Simulator • Wattage ratings reflect typical US residential appliances (120V/240V). CO₂ factor: 0.85 lbs/kWh (US eGRID average).
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. REAL-WORLD APPLIANCE DATABASE & APPLICATION STATE
+    // =========================================================================
+
+    const APPLIANCE_LIBRARY = [
+      { id: 'led-bulb', name: 'LED Light Bulb', category: 'Electronics', watts: 10, defaultQty: 8, defaultHours: 5, icon: '💡', color: '#f59e0b' },
+      { id: 'fridge', name: 'Refrigerator (Running Avg)', category: 'Kitchen', watts: 150, defaultQty: 1, defaultHours: 24, icon: '🧊', color: '#06b6d4' },
+      { id: 'central-ac', name: 'Central Air Conditioner', category: 'HVAC', watts: 3500, defaultQty: 1, defaultHours: 6, icon: '❄️', color: '#3b82f6' },
+      { id: 'window-ac', name: 'Window AC Unit', category: 'HVAC', watts: 1200, defaultQty: 1, defaultHours: 7, icon: '🌬️', color: '#0ea5e9' },
+      { id: 'space-heater', name: 'Portable Space Heater', category: 'HVAC', watts: 1500, defaultQty: 1, defaultHours: 4, icon: '🔥', color: '#ef4444' },
+      { id: 'water-heater', name: 'Electric Water Heater', category: 'Laundry', watts: 4500, defaultQty: 1, defaultHours: 2.5, icon: '🚿', color: '#f97316' },
+      { id: 'dryer', name: 'Electric Clothes Dryer', category: 'Laundry', watts: 3000, defaultQty: 1, defaultHours: 0.8, icon: '👕', color: '#8b5cf6' },
+      { id: 'washer', name: 'Washing Machine', category: 'Laundry', watts: 500, defaultQty: 1, defaultHours: 0.8, icon: '🧺', color: '#6366f1' },
+      { id: 'dishwasher', name: 'Dishwasher (Heated Dry)', category: 'Kitchen', watts: 1800, defaultQty: 1, defaultHours: 1, icon: '🍽️', color: '#14b8a6' },
+      { id: 'gaming-pc', name: 'Gaming PC & Monitor', category: 'Electronics', watts: 450, defaultQty: 1, defaultHours: 4, icon: '🖥️', color: '#ec4899' },
+      { id: 'oled-tv', name: '65" OLED TV & Soundbar', category: 'Electronics', watts: 140, defaultQty: 1, defaultHours: 4, icon: '📺', color: '#a855f7' },
+      { id: 'microwave', name: 'Microwave Oven', category: 'Kitchen', watts: 1100, defaultQty: 1, defaultHours: 0.3, icon: '🍲', color: '#eab308' },
+      { id: 'air-fryer', name: 'Air Fryer / Toaster Oven', category: 'Kitchen', watts: 1500, defaultQty: 1, defaultHours: 0.5, icon: '🍟', color: '#d97706' },
+      { id: 'electric-oven', name: 'Electric Range / Oven', category: 'Kitchen', watts: 2400, defaultQty: 1, defaultHours: 1, icon: '🍳', color: '#dc2626' },
+      { id: 'ev-charger', name: 'EV Level 2 Charger', category: 'EV', watts: 7200, defaultQty: 1, defaultHours: 2.5, icon: '🚗', color: '#10b981' },
+      { id: 'wifi-router', name: 'Wi-Fi Router & Modem', category: 'Electronics', watts: 18, defaultQty: 1, defaultHours: 24, icon: '📶', color: '#64748b' },
+      { id: 'laptop', name: 'Work Laptop + Dock', category: 'Electronics', watts: 65, defaultQty: 1, defaultHours: 8, icon: '💻', color: '#0284c7' },
+      { id: 'coffee-maker', name: 'Drip Coffee Maker', category: 'Kitchen', watts: 900, defaultQty: 1, defaultHours: 0.4, icon: '☕', color: '#78350f' }
+    ];
+
+    const CHART_COLORS = [
+      '#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#ef4444',
+      '#06b6d4', '#ec4899', '#f97316', '#14b8a6', '#6366f1'
+    ];
+
+    // Global App State
+    const state = {
+      mode: 'calculator', // 'calculator' | 'timeline'
+      baseRate: 0.18,
+      fixedCharge: 15,
+      touEnabled: false,
+      touPlan: 'evening', // 'evening' (4pm-9pm 1.6x, off 0.85x) | 'coned' (8am-midnight 1.35x, night 0.55x)
+      activeAppliances: [],
+      // Mode 2: 24-Hour Schedule
+      scheduleItems: [],
+      simulatedHour: 18, // 6:00 PM default
+      isPlayingDay: false,
+      playTimer: null,
+      isDraggingSchedule: false,
+      dragTargetState: true
+    };
+
+    // =========================================================================
+    // 2. INITIALIZATION & PRESETS
+    // =========================================================================
+
+    function initApp() {
+      // Load default realistic Family Home in Mode 1
+      loadHouseholdPreset('family', true);
+      // Load default Typical Weekday in Mode 2
+      applyDayPreset('weekday', true);
+      // Populate Library & Modal selects
+      renderApplianceLibrary();
+      populateModalOptions();
+      // Initial renders
+      recalculateAll();
+      window.addEventListener('resize', () => {
+        if (state.mode === 'timeline') drawLoadCurveChart();
+      });
+      window.addEventListener('mouseup', () => {
+        state.isDraggingSchedule = false;
+      });
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-message').textContent = msg;
+      banner.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(window._toastTimeout);
+      window._toastTimeout = setTimeout(() => {
+        banner.classList.add('translate-y-20', 'opacity-0');
+      }, 2400);
+    }
+
+    function switchMode(mode) {
+      state.mode = mode;
+      const tab1 = document.getElementById('tab-mode-1');
+      const tab2 = document.getElementById('tab-mode-2');
+      const view1 = document.getElementById('view-calculator');
+      const view2 = document.getElementById('view-timeline');
+
+      if (mode === 'calculator') {
+        tab1.className = 'flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-emerald-500 text-slate-950 shadow-sm';
+        tab2.className = 'flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-300 hover:text-white';
+        view1.classList.remove('hidden');
+        view2.classList.add('hidden');
+        stopPlayDay();
+      } else {
+        tab2.className = 'flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-emerald-500 text-slate-950 shadow-sm';
+        tab1.className = 'flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-300 hover:text-white';
+        view2.classList.remove('hidden');
+        view1.classList.add('hidden');
+        renderTimelineAll();
+      }
+    }
+
+    // =========================================================================
+    // 3. TARIFF & RATE CONTROLS
+    // =========================================================================
+
+    function applyRatePreset(presetKey) {
+      const presets = {
+        us: { rate: 0.18, fixed: 15, label: 'US Average ($0.18/kWh)' },
+        nyc: { rate: 0.39, fixed: 21, label: 'NYC / Con Edison ($0.39/kWh)' },
+        hydro: { rate: 0.12, fixed: 12, label: 'Low / Hydro ($0.12/kWh)' },
+        cahi: { rate: 0.42, fixed: 18, label: 'High / CA-HI ($0.42/kWh)' }
+      };
+      const p = presets[presetKey];
+      if (!p) return;
+
+      state.baseRate = p.rate;
+      state.fixedCharge = p.fixed;
+
+      document.getElementById('base-rate-input').value = p.rate.toFixed(2);
+      document.getElementById('base-rate-slider').value = p.rate;
+      document.getElementById('fixed-charge-input').value = p.fixed;
+
+      // Update button styles
+      document.querySelectorAll('.rate-preset-btn').forEach(btn => {
+        btn.className = 'rate-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100';
+      });
+      const activeBtn = document.getElementById(`preset-${presetKey}`);
+      if (activeBtn) {
+        activeBtn.className = 'rate-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-emerald-50 border-emerald-500 text-emerald-800';
+      }
+
+      recalculateAll();
+      showToast(`Applied ${p.label}`);
+    }
+
+    function updateBaseRateFromSlider(val) {
+      const num = parseFloat(val) || 0.18;
+      state.baseRate = num;
+      document.getElementById('base-rate-input').value = num.toFixed(2);
+      clearPresetHighlights();
+      recalculateAll();
+    }
+
+    function updateBaseRateFromInput(val) {
+      let num = parseFloat(val);
+      if (isNaN(num) || num < 0.01) num = 0.01;
+      if (num > 2.0) num = 2.0;
+      state.baseRate = num;
+      document.getElementById('base-rate-slider').value = Math.min(0.60, Math.max(0.05, num));
+      clearPresetHighlights();
+      recalculateAll();
+    }
+
+    function updateFixedCharge(val) {
+      let num = parseFloat(val);
+      if (isNaN(num) || num < 0) num = 0;
+      state.fixedCharge = num;
+      clearPresetHighlights();
+      recalculateAll();
+    }
+
+    function clearPresetHighlights() {
+      document.querySelectorAll('.rate-preset-btn').forEach(btn => {
+        btn.className = 'rate-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100';
+      });
+    }
+
+    function toggleTOU() {
+      state.touEnabled = !state.touEnabled;
+      const btn = document.getElementById('tou-toggle-btn');
+      const knob = document.getElementById('tou-toggle-knob');
+      const card = document.getElementById('tou-plan-card');
+      const select = document.getElementById('tou-plan-select');
+      const badge = document.getElementById('tou-status-badge');
+
+      btn.setAttribute('aria-checked', state.touEnabled);
+      if (state.touEnabled) {
+        btn.classList.replace('bg-slate-300', 'bg-emerald-500');
+        knob.classList.replace('translate-x-0', 'translate-x-5');
+        card.classList.remove('opacity-60');
+        select.disabled = false;
+        badge.textContent = 'TOU Peak/Off-Peak Active';
+        badge.className = 'mt-2 text-[11px] font-semibold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200';
+      } else {
+        btn.classList.replace('bg-emerald-500', 'bg-slate-300');
+        knob.classList.replace('translate-x-5', 'translate-x-0');
+        card.classList.add('opacity-60');
+        select.disabled = true;
+        badge.textContent = 'Flat rate active all 24 hours';
+        badge.className = 'mt-2 text-[11px] font-medium text-slate-500 bg-white px-2.5 py-1 rounded-lg border border-slate-200';
+      }
+
+      recalculateAll();
+    }
+
+    function updateTOUPlan(plan) {
+      state.touPlan = plan;
+      recalculateAll();
+    }
+
+    // Returns { rate, isPeak, label } for any hour 0..23
+    function getHourlyRateInfo(hour) {
+      if (!state.touEnabled) {
+        return { rate: state.baseRate, isPeak: false, label: 'Flat Rate' };
+      }
+      if (state.touPlan === 'evening') {
+        // Peak: 4 PM (16) to 8:59 PM (20) -> 1.6x, Off-peak -> 0.85x
+        const isPeak = hour >= 16 && hour <= 20;
+        const mult = isPeak ? 1.6 : 0.85;
+        return {
+          rate: state.baseRate * mult,
+          isPeak,
+          label: isPeak ? 'Peak (4–9 PM)' : 'Off-Peak'
+        };
+      } else {
+        // ConEd style: Peak 8 AM (8) to 11:59 PM (23) -> 1.35x, Super Off-Peak 12 AM - 7:59 AM -> 0.55x
+        const isPeak = hour >= 8 && hour <= 23;
+        const mult = isPeak ? 1.35 : 0.55;
+        return {
+          rate: state.baseRate * mult,
+          isPeak,
+          label: isPeak ? 'Day Peak (8a–12a)' : 'Night Off-Peak'
+        };
+      }
+    }
+
+    // Effective blended $/kWh for Mode 1 calculator when TOU is toggled
+    function getEffectiveMode1Rate() {
+      if (!state.touEnabled) return state.baseRate;
+      // Weighted household average across 24 hours
+      let sum = 0;
+      for (let h = 0; h < 24; h++) {
+        sum += getHourlyRateInfo(h).rate;
+      }
+      return sum / 24;
+    }
+
+    function recalculateAll() {
+      // Update TOU preview text
+      const previewEl = document.getElementById('tou-rate-preview');
+      if (state.touEnabled) {
+        const peakInfo = getHourlyRateInfo(18);
+        const offInfo = getHourlyRateInfo(2);
+        previewEl.textContent = `Peak: $${peakInfo.rate.toFixed(2)}/kWh | Off: $${offInfo.rate.toFixed(2)}/kWh`;
+      } else {
+        previewEl.textContent = `Flat: $${state.baseRate.toFixed(2)}/kWh all day`;
+      }
+
+      renderMode1();
+      if (state.mode === 'timeline') {
+        renderTimelineAll();
+      }
+    }
+
+    // =========================================================================
+    // 4. MODE 1: APPLIANCE USAGE & COST CALCULATOR LOGIC
+    // =========================================================================
+
+    function loadHouseholdPreset(type, silent = false) {
+      const makeItem = (libId, qty, hours, days = 7) => {
+        const base = APPLIANCE_LIBRARY.find(a => a.id === libId);
+        return {
+          uid: 'app_' + Math.random().toString(36).slice(2, 9),
+          name: base.name,
+          watts: base.watts,
+          qty,
+          hours,
+          days,
+          icon: base.icon
+        };
+      };
+
+      if (type === 'apartment') {
+        state.activeAppliances = [
+          makeItem('fridge', 1, 24, 7),
+          makeItem('led-bulb', 6, 5, 7),
+          makeItem('window-ac', 1, 6, 7),
+          makeItem('oled-tv', 1, 3.5, 7),
+          makeItem('laptop', 1, 8, 5),
+          makeItem('wifi-router', 1, 24, 7),
+          makeItem('microwave', 1, 0.3, 7)
+        ];
+        if (!silent) showToast('Loaded 1-Bedroom Apartment preset');
+      } else {
+        state.activeAppliances = [
+          makeItem('fridge', 1, 24, 7),
+          makeItem('central-ac', 1, 5, 7),
+          makeItem('water-heater', 1, 2.5, 7),
+          makeItem('led-bulb', 12, 5, 7),
+          makeItem('dryer', 1, 1.2, 4),
+          makeItem('dishwasher', 1, 1, 5),
+          makeItem('oled-tv', 1, 4, 7),
+          makeItem('gaming-pc', 1, 3.5, 7),
+          makeItem('wifi-router', 1, 24, 7)
+        ];
+        if (!silent) showToast('Loaded Typical Family Home preset');
+      }
+      renderMode1();
+    }
+
+    function clearAllAppliances() {
+      state.activeAppliances = [];
+      renderMode1();
+      showToast('Cleared all appliances');
+    }
+
+    function addApplianceFromLibrary(libId) {
+      const base = APPLIANCE_LIBRARY.find(a => a.id === libId);
+      if (!base) return;
+      state.activeAppliances.unshift({
+        uid: 'app_' + Math.random().toString(36).slice(2, 9),
+        name: base.name,
+        watts: base.watts,
+        qty: base.defaultQty,
+        hours: base.defaultHours,
+        days: 7,
+        icon: base.icon
+      });
+      renderMode1();
+      showToast(`Added ${base.name}`);
+    }
+
+    function handleAddCustomAppliance(e) {
+      e.preventDefault();
+      const name = document.getElementById('custom-name').value.trim();
+      const watts = parseFloat(document.getElementById('custom-watts').value);
+      const qty = parseInt(document.getElementById('custom-qty').value) || 1;
+      const hours = parseFloat(document.getElementById('custom-hours').value) || 1;
+
+      if (!name || isNaN(watts) || watts <= 0) return;
+
+      state.activeAppliances.unshift({
+        uid: 'app_' + Math.random().toString(36).slice(2, 9),
+        name,
+        watts,
+        qty,
+        hours: Math.min(24, Math.max(0, hours)),
+        days: 7,
+        icon: '🔌'
+      });
+
+      document.getElementById('custom-name').value = '';
+      document.getElementById('custom-watts').value = '';
+      renderMode1();
+      showToast(`Added custom appliance: ${name}`);
+    }
+
+    function updateApplianceField(uid, field, rawVal) {
+      const item = state.activeAppliances.find(a => a.uid === uid);
+      if (!item) return;
+      let val = parseFloat(rawVal);
+      if (isNaN(val)) val = 0;
+
+      if (field === 'qty') item.qty = Math.max(1, Math.min(100, Math.round(val)));
+      if (field === 'watts') item.watts = Math.max(1, Math.min(50000, val));
+      if (field === 'hours') item.hours = Math.max(0, Math.min(24, val));
+      if (field === 'days') item.days = Math.max(1, Math.min(7, Math.round(val)));
+
+      renderMode1();
+    }
+
+    function removeAppliance(uid) {
+      state.activeAppliances = state.activeAppliances.filter(a => a.uid !== uid);
+      renderMode1();
+    }
+
+    function renderApplianceLibrary() {
+      const filter = document.getElementById('library-category-filter').value;
+      const grid = document.getElementById('appliance-library-grid');
+      const items = filter === 'all'
+        ? APPLIANCE_LIBRARY
+        : APPLIANCE_LIBRARY.filter(a => a.category === filter);
+
+      grid.innerHTML = items.map(item => `
+        <button onclick="addApplianceFromLibrary('${item.id}')"
+          class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-left transition group">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-lg flex-shrink-0">${item.icon}</span>
+            <div class="truncate">
+              <div class="text-xs font-semibold text-slate-800 truncate group-hover:text-emerald-800">${item.name}</div>
+              <div class="text-[11px] font-mono text-slate-400">${item.watts.toLocaleString()} W • ~${item.defaultHours}h/d</div>
+            </div>
+          </div>
+          <span class="ml-2 w-6 h-6 rounded-lg bg-slate-100 group-hover:bg-emerald-600 group-hover:text-white text-slate-600 flex items-center justify-center font-bold text-xs flex-shrink-0 transition">+</span>
+        </button>
+      `).join('');
+    }
+
+    function renderMode1() {
+      const effRate = getEffectiveMode1Rate();
+
+      // Compute per-appliance energy & cost
+      const computed = state.activeAppliances.map((item, idx) => {
+        const totalWatts = item.watts * item.qty;
+        // Average daily kWh accounting for days/week
+        const dailyKwh = (totalWatts * item.hours / 1000) * (item.days / 7);
+        const monthlyKwh = dailyKwh * 30;
+        const dailyCost = dailyKwh * effRate;
+        const monthlyCost = monthlyKwh * effRate;
+        return {
+          ...item,
+          totalWatts,
+          dailyKwh,
+          monthlyKwh,
+          dailyCost,
+          monthlyCost,
+          color: CHART_COLORS[idx % CHART_COLORS.length]
+        };
+      });
+
+      const totalDailyKwh = computed.reduce((s, a) => s + a.dailyKwh, 0);
+      const totalMonthlyKwh = totalDailyKwh * 30;
+      const totalYearlyKwh = totalDailyKwh * 365;
+
+      const totalDailyEnergyCost = totalDailyKwh * effRate;
+      const totalMonthlyCost = (totalMonthlyKwh * effRate) + state.fixedCharge;
+      const totalYearlyCost = (totalYearlyKwh * effRate) + (state.fixedCharge * 12);
+      const monthlyCo2Lbs = totalMonthlyKwh * 0.85;
+
+      // Update KPI Cards
+      document.getElementById('kpi-daily-cost').textContent = `$${totalDailyEnergyCost.toFixed(2)}`;
+      document.getElementById('kpi-daily-kwh').textContent = `${totalDailyKwh.toFixed(1)} kWh / day`;
+      document.getElementById('kpi-eff-rate').textContent = `@ $${effRate.toFixed(2)}/kWh`;
+
+      document.getElementById('kpi-monthly-cost').textContent = `$${totalMonthlyCost.toFixed(2)}`;
+      document.getElementById('kpi-monthly-kwh').textContent = `${Math.round(totalMonthlyKwh).toLocaleString()} kWh / mo`;
+      document.getElementById('kpi-fixed-note').textContent = `incl. $${state.fixedCharge.toFixed(0)} fee`;
+
+      document.getElementById('kpi-yearly-cost').textContent = `$${Math.round(totalYearlyCost).toLocaleString()}`;
+      document.getElementById('kpi-yearly-kwh').textContent = `${Math.round(totalYearlyKwh).toLocaleString()} kWh / yr`;
+
+      document.getElementById('kpi-co2-lbs').textContent = Math.round(monthlyCo2Lbs).toLocaleString();
+
+      const sortedByCost = [...computed].sort((a, b) => b.monthlyCost - a.monthlyCost);
+      document.getElementById('kpi-top-consumer').textContent = sortedByCost.length > 0
+        ? `Top: ${sortedByCost[0].name} ($${sortedByCost[0].monthlyCost.toFixed(0)}/mo)`
+        : 'Top: None';
+
+      // Render Active Appliances List
+      const listContainer = document.getElementById('active-appliances-list');
+      if (computed.length === 0) {
+        listContainer.innerHTML = `
+          <div class="p-10 text-center space-y-2">
+            <div class="text-3xl">⚡</div>
+            <p class="text-sm font-semibold text-slate-700">No appliances added yet</p>
+            <p class="text-xs text-slate-500">Click any appliance from the library on the right or load a preset above.</p>
+          </div>
+        `;
+      } else {
+        listContainer.innerHTML = computed.map(item => `
+          <div class="p-4 hover:bg-slate-50/70 transition space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-lg flex-shrink-0">${item.icon}</span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <h4 class="text-sm font-bold text-slate-900 truncate">${item.name}</h4>
+                    <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${item.totalWatts.toLocaleString()}W total</span>
+                  </div>
+                  <div class="text-xs text-slate-500 mt-0.5 font-mono">
+                    ${item.dailyKwh.toFixed(2)} kWh/day • ${item.monthlyKwh.toFixed(1)} kWh/mo
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3 flex-shrink-0">
+                <div class="text-right">
+                  <div class="text-sm font-extrabold font-mono text-emerald-700">$${item.monthlyCost.toFixed(2)}<span class="text-[11px] font-normal text-slate-400">/mo</span></div>
+                  <div class="text-[11px] font-mono text-slate-400">$${item.dailyCost.toFixed(2)}/day</div>
+                </div>
+                <button onclick="removeAppliance('${item.uid}')" title="Remove appliance"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Interactive Controls Row: Qty, Watts, Hours/Day Slider, Days/Week -->
+            <div class="grid grid-cols-12 gap-2.5 items-center pt-1">
+              <div class="col-span-3 sm:col-span-2">
+                <label class="block text-[10px] font-semibold text-slate-400 uppercase">Qty</label>
+                <input type="number" min="1" max="50" value="${item.qty}"
+                  onchange="updateApplianceField('${item.uid}', 'qty', this.value)"
+                  class="w-full mt-0.5 px-2 py-1 rounded-lg border border-slate-200 text-xs font-mono font-bold text-slate-800 bg-white" />
+              </div>
+
+              <div class="col-span-4 sm:col-span-3">
+                <label class="block text-[10px] font-semibold text-slate-400 uppercase">Watts ea.</label>
+                <input type="number" min="1" max="20000" value="${item.watts}"
+                  onchange="updateApplianceField('${item.uid}', 'watts', this.value)"
+                  class="w-full mt-0.5 px-2 py-1 rounded-lg border border-slate-200 text-xs font-mono font-bold text-slate-800 bg-white" />
+              </div>
+
+              <div class="col-span-5 sm:col-span-5">
+                <div class="flex justify-between text-[10px] font-semibold">
+                  <span class="text-slate-400 uppercase">Usage</span>
+                  <span class="font-mono text-emerald-700 font-bold">${item.hours} hrs/day</span>
+                </div>
+                <input type="range" min="0" max="24" step="0.5" value="${item.hours}"
+                  oninput="updateApplianceField('${item.uid}', 'hours', this.value)"
+                  class="w-full mt-1.5" />
+              </div>
+
+              <div class="col-span-12 sm:col-span-2">
+                <label class="block text-[10px] font-semibold text-slate-400 uppercase">Days/Wk</label>
+                <select onchange="updateApplianceField('${item.uid}', 'days', this.value)"
+                  class="w-full mt-0.5 px-1.5 py-1 rounded-lg border border-slate-200 text-xs font-mono font-semibold text-slate-800 bg-white">
+                  ${[7, 6, 5, 4, 3, 2, 1].map(d => `<option value="${d}" ${item.days === d ? 'selected' : ''}>${d}d/wk</option>`).join('')}
+                </select>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Render Cost Breakdown Bar & Ranked List
+      document.getElementById('breakdown-total-badge').textContent = `$${totalMonthlyCost.toFixed(2)}/mo`;
+      const stackedBar = document.getElementById('stacked-cost-bar');
+      const breakdownList = document.getElementById('cost-breakdown-list');
+
+      if (totalMonthlyCost <= 0) {
+        stackedBar.innerHTML = '';
+        breakdownList.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Add appliances to view bill breakdown.</p>';
+      } else {
+        // Include fixed fee as a segment
+        const segments = [
+          ...sortedByCost.map(item => ({
+            name: item.name,
+            icon: item.icon,
+            cost: item.monthlyCost,
+            kwh: item.monthlyKwh,
+            color: item.color
+          })),
+          ...(state.fixedCharge > 0 ? [{
+            name: 'Fixed Monthly Utility Fee',
+            icon: '🏛️',
+            cost: state.fixedCharge,
+            kwh: 0,
+            color: '#94a3b8'
+          }] : [])
+        ];
+
+        stackedBar.innerHTML = segments.map(seg => {
+          const pct = (seg.cost / totalMonthlyCost) * 100;
+          return pct > 0.5
+            ? `<div style="width: ${pct}%; background-color: ${seg.color};" title="${seg.name}: $${seg.cost.toFixed(2)} (${pct.toFixed(1)}%)" class="h-full transition-all duration-300"></div>`
+            : '';
+        }).join('');
+
+        breakdownList.innerHTML = segments.map(seg => {
+          const pct = (seg.cost / totalMonthlyCost) * 100;
+          return `
+            <div class="flex items-center justify-between text-xs py-1">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background-color: ${seg.color}"></span>
+                <span class="truncate font-medium text-slate-700">${seg.icon} ${seg.name}</span>
+              </div>
+              <div class="flex items-center gap-2.5 flex-shrink-0 font-mono">
+                <span class="text-slate-400 text-[11px]">${pct.toFixed(0)}%</span>
+                <span class="font-bold text-slate-900 w-16 text-right">$${seg.cost.toFixed(2)}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // =========================================================================
+    // 5. MODE 2: 24-HOUR DAY-IN-THE-LIFE LOAD & COST SIMULATOR
+    // =========================================================================
+
+    function makeHoursArray(ranges) {
+      const arr = new Array(24).fill(false);
+      ranges.forEach(([start, end]) => {
+        for (let h = start; h <= end; h++) {
+          if (h >= 0 && h < 24) arr[h] = true;
+        }
+      });
+      return arr;
+    }
+
+    function applyDayPreset(presetKey, silent = false) {
+      // Update preset button styles
+      document.querySelectorAll('.day-preset-btn').forEach(btn => {
+        btn.className = 'day-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition';
+      });
+      const activeBtn = document.getElementById(`day-preset-${presetKey}`);
+      if (activeBtn) {
+        activeBtn.className = 'day-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500 text-slate-950 transition';
+      }
+
+      if (presetKey === 'weekday') {
+        state.scheduleItems = [
+          { id: 's1', name: 'Refrigerator & Wi-Fi', watts: 170, icon: '🧊', color: '#06b6d4', hours: makeHoursArray([[0, 23]]) },
+          { id: 's2', name: 'Electric Lights (10 LEDs)', watts: 100, icon: '💡', color: '#f59e0b', hours: makeHoursArray([[6, 7], [18, 22]]) },
+          { id: 's3', name: 'Morning Coffee & Toaster', watts: 1400, icon: '☕', color: '#d97706', hours: makeHoursArray([[7, 7]]) },
+          { id: 's4', name: 'Central AC (Evening Cool)', watts: 3500, icon: '❄️', color: '#3b82f6', hours: makeHoursArray([[16, 21]]) },
+          { id: 's5', name: 'Electric Range / Oven Dinner', watts: 2400, icon: '🍳', color: '#ef4444', hours: makeHoursArray([[18, 18]]) },
+          { id: 's6', name: '65" OLED TV & Gaming PC', watts: 550, icon: '📺', color: '#8b5cf6', hours: makeHoursArray([[19, 22]]) },
+          { id: 's7', name: 'Dishwasher Cycle', watts: 1800, icon: '🍽️', color: '#14b8a6', hours: makeHoursArray([[21, 21]]) }
+        ];
+        if (!silent) showToast('Loaded Typical Weekday 24h Schedule');
+      } else if (presetKey === 'summer') {
+        state.scheduleItems = [
+          { id: 's1', name: 'Refrigerator & Wi-Fi', watts: 180, icon: '🧊', color: '#06b6d4', hours: makeHoursArray([[0, 23]]) },
+          { id: 's2', name: 'Central Air Conditioning', watts: 3500, icon: '❄️', color: '#3b82f6', hours: makeHoursArray([[11, 22]]) },
+          { id: 's3', name: 'Electric Lights (8 LEDs)', watts: 80, icon: '💡', color: '#f59e0b', hours: makeHoursArray([[19, 23]]) },
+          { id: 's4', name: 'Electric Water Heater', watts: 4500, icon: '🚿', color: '#f97316', hours: makeHoursArray([[7, 8], [20, 20]]) },
+          { id: 's5', name: 'Clothes Dryer & Washer', watts: 3400, icon: '👕', color: '#8b5cf6', hours: makeHoursArray([[17, 18]]) },
+          { id: 's6', name: 'TV & Entertainment', watts: 250, icon: '📺', color: '#ec4899', hours: makeHoursArray([[19, 23]]) }
+        ];
+        if (!silent) showToast('Loaded Hot Summer Day Schedule');
+      } else if (presetKey === 'wfh') {
+        state.scheduleItems = [
+          { id: 's1', name: 'Refrigerator & Wi-Fi', watts: 170, icon: '🧊', color: '#06b6d4', hours: makeHoursArray([[0, 23]]) },
+          { id: 's2', name: 'Home Office PC + Dual Monitors', watts: 320, icon: '💻', color: '#0284c7', hours: makeHoursArray([[9, 17]]) },
+          { id: 's3', name: 'Daytime AC / Climate Control', watts: 2200, icon: '🌬️', color: '#3b82f6', hours: makeHoursArray([[10, 19]]) },
+          { id: 's4', name: 'Kitchen Lunch (Air Fryer/Micro)', watts: 1300, icon: '🍲', color: '#eab308', hours: makeHoursArray([[12, 12]]) },
+          { id: 's5', name: 'Electric Lights (6 PM–11 PM)', watts: 100, icon: '💡', color: '#f59e0b', hours: makeHoursArray([[18, 22]]) },
+          { id: 's6', name: 'Dinner Cooking + TV', watts: 2550, icon: '🍳', color: '#ef4444', hours: makeHoursArray([[18, 20]]) }
+        ];
+        if (!silent) showToast('Loaded Work From Home Schedule');
+      } else if (presetKey === 'saver') {
+        // Demonstrates shifting heavy loads (EV, Dishwasher, Dryer) to overnight Off-Peak hours!
+        state.scheduleItems = [
+          { id: 's1', name: 'Refrigerator & Wi-Fi', watts: 170, icon: '🧊', color: '#06b6d4', hours: makeHoursArray([[0, 23]]) },
+          { id: 's2', name: 'EV Level 2 Charger (Off-Peak)', watts: 7200, icon: '🚗', color: '#10b981', hours: makeHoursArray([[0, 3]]) },
+          { id: 's3', name: 'Dishwasher (Delayed Start)', watts: 1800, icon: '🍽️', color: '#14b8a6', hours: makeHoursArray([[1, 1]]) },
+          { id: 's4', name: 'Pre-Cool Home (Before 4 PM)', watts: 3500, icon: '❄️', color: '#3b82f6', hours: makeHoursArray([[13, 15]]) },
+          { id: 's5', name: 'Electric Lights (6 PM–11 PM)', watts: 80, icon: '💡', color: '#f59e0b', hours: makeHoursArray([[18, 22]]) },
+          { id: 's6', name: 'OLED TV & LED Lamps', watts: 160, icon: '📺', color: '#8b5cf6', hours: makeHoursArray([[19, 22]]) }
+        ];
+        if (!silent) showToast('Loaded Peak-Shifting Saver Schedule (Overnight EV & Pre-Cooling)');
+      }
+
+      if (state.mode === 'timeline') renderTimelineAll();
+    }
+
+    function formatHourLabel(hour) {
+      if (hour === 0) return '12:00 AM';
+      if (hour === 12) return '12:00 PM';
+      return hour < 12 ? `${hour}:00 AM` : `${hour - 12}:00 PM`;
+    }
+
+    function formatHourShort(hour) {
+      if (hour === 0) return '12a';
+      if (hour === 12) return '12p';
+      return hour < 12 ? `${hour}a` : `${hour - 12}p`;
+    }
+
+    function setSimulatedHour(hour) {
+      state.simulatedHour = Math.max(0, Math.min(23, hour));
+      document.getElementById('hour-scrubber').value = state.simulatedHour;
+      renderTimelineAll();
+    }
+
+    function togglePlayDay() {
+      if (state.isPlayingDay) {
+        stopPlayDay();
+      } else {
+        state.isPlayingDay = true;
+        document.getElementById('play-day-label').textContent = 'Pause Day';
+        state.playTimer = setInterval(() => {
+          const nextHour = (state.simulatedHour + 1) % 24;
+          setSimulatedHour(nextHour);
+        }, 850);
+      }
+    }
+
+    function stopPlayDay() {
+      state.isPlayingDay = false;
+      clearInterval(state.playTimer);
+      const label = document.getElementById('play-day-label');
+      if (label) label.textContent = 'Play 24h Day';
+    }
+
+    function resetPlayDay() {
+      stopPlayDay();
+      setSimulatedHour(0);
+    }
+
+    function toggleScheduleCell(itemId, hour, forceState = null) {
+      const item = state.scheduleItems.find(i => i.id === itemId);
+      if (!item) return;
+      item.hours[hour] = forceState !== null ? forceState : !item.hours[hour];
+      renderTimelineAll();
+    }
+
+    function removeScheduleRow(itemId) {
+      state.scheduleItems = state.scheduleItems.filter(i => i.id !== itemId);
+      renderTimelineAll();
+    }
+
+    // Modal helpers for adding an appliance row to 24h schedule
+    function populateModalOptions() {
+      const presetSel = document.getElementById('modal-appliance-preset');
+      APPLIANCE_LIBRARY.forEach(a => {
+        const opt = document.createElement('option');
+        opt.value = a.id;
+        opt.textContent = `${a.icon} ${a.name} (${a.watts}W)`;
+        presetSel.appendChild(opt);
+      });
+
+      const startSel = document.getElementById('modal-start-hour');
+      const endSel = document.getElementById('modal-end-hour');
+      for (let h = 0; h < 24; h++) {
+        const o1 = document.createElement('option');
+        o1.value = h;
+        o1.textContent = formatHourLabel(h);
+        if (h === 18) o1.selected = true;
+        startSel.appendChild(o1);
+
+        const o2 = document.createElement('option');
+        o2.value = h;
+        o2.textContent = formatHourLabel(h);
+        if (h === 21) o2.selected = true;
+        endSel.appendChild(o2);
+      }
+    }
+
+    function addTimelineApplianceModal() {
+      document.getElementById('timeline-modal').classList.remove('hidden');
+    }
+
+    function closeTimelineModal() {
+      document.getElementById('timeline-modal').classList.add('hidden');
+    }
+
+    function fillModalFromPreset(libId) {
+      const a = APPLIANCE_LIBRARY.find(x => x.id === libId);
+      if (!a) return;
+      document.getElementById('modal-app-name').value = a.name;
+      document.getElementById('modal-app-watts').value = a.watts;
+    }
+
+    function confirmAddTimelineAppliance() {
+      const name = document.getElementById('modal-app-name').value.trim();
+      const watts = parseFloat(document.getElementById('modal-app-watts').value);
+      const startH = parseInt(document.getElementById('modal-start-hour').value);
+      const endH = parseInt(document.getElementById('modal-end-hour').value);
+
+      if (!name || isNaN(watts) || watts <= 0) return;
+
+      const hoursArr = new Array(24).fill(false);
+      if (startH <= endH) {
+        for (let h = startH; h <= endH; h++) hoursArr[h] = true;
+      } else {
+        // Overnight wrap (e.g., 10 PM to 5 AM)
+        for (let h = startH; h < 24; h++) hoursArr[h] = true;
+        for (let h = 0; h <= endH; h++) hoursArr[h] = true;
+      }
+
+      const presetVal = document.getElementById('modal-appliance-preset').value;
+      const presetObj = APPLIANCE_LIBRARY.find(x => x.id === presetVal);
+
+      state.scheduleItems.push({
+        id: 's_' + Math.random().toString(36).slice(2, 8),
+        name,
+        watts,
+        icon: presetObj ? presetObj.icon : '⚡',
+        color: CHART_COLORS[state.scheduleItems.length % CHART_COLORS.length],
+        hours: hoursArr
+      });
+
+      closeTimelineModal();
+      renderTimelineAll();
+      showToast(`Scheduled ${name} on 24h timeline`);
+    }
+
+    function compute24HourMetrics() {
+      const hourlyKw = new Array(24).fill(0);
+      const hourlyCost = new Array(24).fill(0);
+      const hourlyRates = new Array(24).fill(0);
+      const hourlyIsPeak = new Array(24).fill(false);
+
+      for (let h = 0; h < 24; h++) {
+        let wattsSum = 0;
+        state.scheduleItems.forEach(item => {
+          if (item.hours[h]) wattsSum += item.watts;
+        });
+        const kw = wattsSum / 1000;
+        const rateInfo = getHourlyRateInfo(h);
+        hourlyKw[h] = kw;
+        hourlyRates[h] = rateInfo.rate;
+        hourlyIsPeak[h] = rateInfo.isPeak;
+        hourlyCost[h] = kw * rateInfo.rate;
+      }
+
+      return { hourlyKw, hourlyCost, hourlyRates, hourlyIsPeak };
+    }
+
+    function renderTimelineAll() {
+      const { hourlyKw, hourlyCost, hourlyRates, hourlyIsPeak } = compute24HourMetrics();
+      const h = state.simulatedHour;
+
+      // Update Smart Meter Readouts
+      document.getElementById('sim-clock-display').textContent = formatHourLabel(h);
+      document.getElementById('active-hour-label').textContent = formatHourLabel(h);
+
+      const liveKw = hourlyKw[h];
+      const hourCost = hourlyCost[h];
+      const rateInfo = getHourlyRateInfo(h);
+
+      document.getElementById('meter-live-kw').textContent = `${liveKw.toFixed(2)} kW`;
+      document.getElementById('meter-rate-period').textContent = rateInfo.label;
+      document.getElementById('meter-rate-period').className = rateInfo.isPeak
+        ? 'text-[11px] font-semibold text-amber-400 mt-0.5 block'
+        : 'text-[11px] text-emerald-400 mt-0.5 block';
+
+      document.getElementById('meter-hour-cost').textContent = `$${hourCost.toFixed(2)}`;
+      document.getElementById('meter-hour-rate').textContent = `@ $${rateInfo.rate.toFixed(2)}/kWh`;
+
+      // Cumulative up to simulated hour inclusive
+      let cumKwh = 0;
+      let cumCost = 0;
+      for (let i = 0; i <= h; i++) {
+        cumKwh += hourlyKw[i];
+        cumCost += hourlyCost[i];
+      }
+      document.getElementById('meter-cum-cost').textContent = `$${cumCost.toFixed(2)}`;
+      document.getElementById('meter-cum-kwh').textContent = `${cumKwh.toFixed(1)} kWh used`;
+
+      const fullDayKwh = hourlyKw.reduce((a, b) => a + b, 0);
+      const fullDayCost = hourlyCost.reduce((a, b) => a + b, 0);
+      document.getElementById('meter-full-day-cost').textContent = `$${fullDayCost.toFixed(2)}`;
+      document.getElementById('meter-full-day-kwh').textContent = `${fullDayKwh.toFixed(1)} kWh / 24h`;
+
+      // Active Appliances at Selected Hour Pills
+      const runningNow = state.scheduleItems.filter(item => item.hours[h]);
+      const pillsContainer = document.getElementById('active-hour-pills');
+      if (runningNow.length === 0) {
+        pillsContainer.innerHTML = '<span class="text-xs text-slate-500 italic">No appliances scheduled at this hour (0 W)</span>';
+      } else {
+        pillsContainer.innerHTML = runningNow.map(item => `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-200">
+            <span>${item.icon}</span>
+            <span class="font-medium">${item.name}</span>
+            <span class="font-mono text-[11px] text-emerald-400">(${(item.watts / 1000).toFixed(2)} kW)</span>
+          </span>
+        `).join('');
+      }
+
+      // Render Schedule Table Header & Rows
+      renderScheduleGrid(hourlyIsPeak);
+      // Draw 24-Hour Load & Cost Chart
+      drawLoadCurveChart();
+    }
+
+    function renderScheduleGrid(hourlyIsPeak) {
+      const headerCell = document.getElementById('schedule-hours-header');
+      headerCell.innerHTML = `
+        <div class="grid grid-cols-24" style="display: grid; grid-template-columns: repeat(24, minmax(28px, 1fr));">
+          ${Array.from({ length: 24 }, (_, hr) => {
+            const isSelected = hr === state.simulatedHour;
+            const isPeak = hourlyIsPeak[hr];
+            let bgClass = isSelected
+              ? 'bg-slate-900 text-emerald-400 font-extrabold'
+              : isPeak
+                ? 'bg-amber-50 text-amber-800 font-semibold'
+                : 'text-slate-500';
+            return `
+              <button onclick="setSimulatedHour(${hr})"
+                class="py-2 text-center border-r border-slate-200/70 last:border-r-0 transition ${bgClass}">
+                ${formatHourShort(hr)}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      const tbody = document.getElementById('schedule-grid-body');
+      tbody.innerHTML = state.scheduleItems.map(item => {
+        // Calculate 24h cost for this row
+        let rowCost = 0;
+        let activeHrsCount = 0;
+        for (let hr = 0; hr < 24; hr++) {
+          if (item.hours[hr]) {
+            activeHrsCount++;
+            rowCost += (item.watts / 1000) * getHourlyRateInfo(hr).rate;
+          }
+        }
+
+        return `
+          <tr class="hover:bg-slate-50/70 group">
+            <td class="py-2.5 px-4 sticky left-0 bg-white group-hover:bg-slate-50 z-10 border-r border-slate-200">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-base">${item.icon}</span>
+                  <div class="truncate">
+                    <div class="font-semibold text-slate-800 truncate">${item.name}</div>
+                    <div class="text-[10px] font-mono text-slate-400">${item.watts.toLocaleString()}W • ${activeHrsCount}h/day</div>
+                  </div>
+                </div>
+                <button onclick="removeScheduleRow('${item.id}')" title="Delete row"
+                  class="text-slate-300 hover:text-rose-600 p-1 rounded transition">
+                  ✕
+                </button>
+              </div>
+            </td>
+            <td colspan="24" class="p-0">
+              <div style="display: grid; grid-template-columns: repeat(24, minmax(28px, 1fr));" class="h-11">
+                ${item.hours.map((isOn, hr) => {
+                  const isSelected = hr === state.simulatedHour;
+                  const isPeak = hourlyIsPeak[hr];
+                  const cellBg = isOn
+                    ? ''
+                    : isPeak
+                      ? 'bg-amber-50/40 hover:bg-amber-100/60'
+                      : 'bg-white hover:bg-slate-100';
+                  const activeStyle = isOn ? `background-color: ${item.color};` : '';
+                  const ringClass = isSelected ? 'ring-2 ring-inset ring-slate-900' : '';
+
+                  return `
+                    <div
+                      onmousedown="state.isDraggingSchedule = true; state.dragTargetState = !${isOn}; toggleScheduleCell('${item.id}', ${hr}, state.dragTargetState)"
+                      onmouseenter="if(state.isDraggingSchedule) toggleScheduleCell('${item.id}', ${hr}, state.dragTargetState)"
+                      title="${item.name} @ ${formatHourLabel(hr)}: ${isOn ? 'ON' : 'OFF'}"
+                      style="${activeStyle}"
+                      class="h-full border-r border-slate-100 last:border-r-0 cursor-pointer flex items-center justify-center transition-colors ${cellBg} ${ringClass}">
+                      ${isOn ? '<span class="w-1.5 h-1.5 rounded-full bg-white/90"></span>' : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </td>
+            <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-800 border-l border-slate-200">
+              $${rowCost.toFixed(2)}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function drawLoadCurveChart() {
+      const canvas = document.getElementById('load-curve-canvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const width = rect.width;
+      const height = rect.height;
+      const padLeft = 46;
+      const padRight = 18;
+      const padTop = 24;
+      const padBottom = 32;
+      const chartW = width - padLeft - padRight;
+      const chartH = height - padTop - padBottom;
+
+      ctx.clearRect(0, 0, width, height);
+
+      const { hourlyKw, hourlyCost, hourlyIsPeak } = compute24HourMetrics();
+      const maxKw = Math.max(4, Math.ceil(Math.max(...hourlyKw) * 1.18));
+
+      const barSlotW = chartW / 24;
+      const barW = Math.max(8, barSlotW * 0.66);
+
+      // 1. Draw Peak Hour Background Shading (if TOU enabled)
+      for (let h = 0; h < 24; h++) {
+        const x = padLeft + h * barSlotW;
+        if (hourlyIsPeak[h]) {
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.11)';
+          ctx.fillRect(x, padTop, barSlotW, chartH);
+        }
+        // Highlight currently scrubbed hour
+        if (h === state.simulatedHour) {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.08)';
+          ctx.fillRect(x, padTop, barSlotW, chartH);
+        }
+      }
+
+      // 2. Horizontal Gridlines & Y-Axis Labels (kW)
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#64748b';
+      ctx.font = '500 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+
+      const steps = 4;
+      for (let i = 0; i <= steps; i++) {
+        const val = (maxKw / steps) * i;
+        const y = padTop + chartH - (val / maxKw) * chartH;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(padLeft + chartW, y);
+        ctx.stroke();
+
+        ctx.fillText(`${val.toFixed(1)}kW`, padLeft - 6, y);
+      }
+
+      // 3. Draw Hourly Demand Bars & Cost Labels
+      for (let h = 0; h < 24; h++) {
+        const kw = hourlyKw[h];
+        const cost = hourlyCost[h];
+        const barH = (kw / maxKw) * chartH;
+        const x = padLeft + h * barSlotW + (barSlotW - barW) / 2;
+        const y = padTop + chartH - barH;
+
+        const isSelected = h === state.simulatedHour;
+        const isPeak = hourlyIsPeak[h];
+
+        // Bar fill
+        ctx.fillStyle = isSelected
+          ? '#0f172a'
+          : isPeak
+            ? '#f59e0b'
+            : '#10b981';
+
+        // Rounded top bar
+        const r = Math.min(5, barW / 2, barH);
+        ctx.beginPath();
+        ctx.moveTo(x, y + barH);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.lineTo(x + barW - r, y);
+        ctx.quadraticCurveTo(x + barW, y, x + barW, y + r);
+        ctx.lineTo(x + barW, y + barH);
+        ctx.closePath();
+        ctx.fill();
+
+        // Cost tag above bar if wide enough or selected
+        if (barSlotW >= 26 || isSelected) {
+          ctx.fillStyle = isSelected ? '#0f172a' : '#475569';
+          ctx.font = isSelected ? '700 10px "JetBrains Mono", monospace' : '500 9px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(`$${cost.toFixed(2)}`, x + barW / 2, Math.max(padTop - 8, y - 7));
+        }
+
+        // X-Axis Hour Label
+        ctx.fillStyle = isSelected ? '#059669' : '#64748b';
+        ctx.font = isSelected ? '700 10px "JetBrains Mono", monospace' : '500 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        if (barSlotW >= 22 || h % 2 === 0 || isSelected) {
+          ctx.fillText(formatHourShort(h), padLeft + h * barSlotW + barSlotW / 2, padTop + chartH + 8);
+        }
+      }
+
+      // Click handler on canvas to jump to clicked hour
+      canvas.onclick = (e) => {
+        const cRect = canvas.getBoundingClientRect();
+        const clickX = e.clientX - cRect.left;
+        if (clickX >= padLeft && clickX <= padLeft + chartW) {
+          const clickedHour = Math.floor((clickX - padLeft) / barSlotW);
+          setSimulatedHour(clickedHour);
+        }
+      };
+    }
+
+    // Boot app on load
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
