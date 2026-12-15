@@ -1,0 +1,2802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Algebra 1 Tutor — Multi-Step Inequalities (Kuta Worksheet)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            paper: '#FAF8F5',
+            ink: '#1E293B',
+            marginLine: '#FDA4AF',
+            ruledLine: '#E2E8F0',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F3F0EA;
+      color: #1E293B;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Subtle notebook grid/ruled effect */
+    .notebook-card {
+      background-color: #FFFFFF;
+      background-image: linear-gradient(to bottom, transparent 39px, #F1F5F9 40px);
+      background-size: 100% 40px;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -3px rgba(15, 23, 42, 0.04);
+    }
+
+    .math-font {
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: -0.02em;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-step {
+      animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes shakeGentle {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .animate-shake {
+      animation: shakeGentle 0.4s ease-in-out;
+    }
+
+    /* Custom scrollbar for problem drawer */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 focus:outline-none" aria-label="Open problem list">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+          ≥
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-slate-900 text-base sm:text-lg tracking-tight">Algebra 1 Step-by-Step Tutor</h1>
+            <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+              Kuta Software Edition
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">Multi-Step Inequalities • Guided Coaching &amp; Graphing</p>
+        </div>
+      </div>
+
+      <!-- Progress Pill & Quick Controls -->
+      <div class="flex items-center gap-3">
+        <div class="hidden md:flex items-center gap-2.5 bg-slate-100 px-3.5 py-1.5 rounded-full border border-slate-200">
+          <span class="text-xs font-semibold text-slate-600">Mastered:</span>
+          <div class="w-24 h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-emerald-500 transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <span id="progressText" class="text-xs font-bold text-slate-800 math-font">0/24</span>
+        </div>
+
+        <button id="goldenRuleBtn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition flex items-center gap-1.5">
+          <span>⚠️</span>
+          <span class="hidden sm:inline">Golden Flip Rule</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Golden Flip Rule Modal / Banner -->
+  <div id="goldenRuleModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-step">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-lg font-bold">⇄</span>
+          <h3 class="font-bold text-lg text-slate-900">The Golden Rule of Inequalities</h3>
+        </div>
+        <button id="closeGoldenRuleBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+      </div>
+      <p class="text-sm text-slate-600 leading-relaxed mb-4">
+        Solving inequalities works almost identically to solving equations—with <strong class="text-rose-600">one crucial twist</strong>:
+      </p>
+      <div class="bg-rose-50 border border-rose-200 rounded-xl p-4 mb-4 text-sm text-rose-900">
+        Whenever you <strong>multiply or divide both sides by a NEGATIVE number</strong>, you MUST <strong>flip the inequality sign</strong>!
+        <div class="mt-2.5 pt-2.5 border-t border-rose-200/70 math-font text-xs flex justify-around font-semibold">
+          <span>&lt; becomes &gt;</span>
+          <span>≤ becomes ≥</span>
+        </div>
+      </div>
+      <p class="text-xs text-slate-500 mb-4">
+        <em>Note:</em> Adding or subtracting a negative number does <strong>NOT</strong> flip the sign. Only multiplying or dividing by a negative!
+      </p>
+      <button id="gotItGoldenRuleBtn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition">
+        Got it, back to solving!
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex gap-6 relative">
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebarBackdrop" class="hidden fixed inset-0 bg-slate-900/40 z-30 lg:hidden"></div>
+
+    <!-- Left Sidebar: All 24 Kuta Worksheet Problems -->
+    <aside id="problemSidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-80 bg-white lg:bg-transparent border-r lg:border-r-0 border-slate-200 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 flex flex-col h-full lg:h-[calc(100vh-7rem)] lg:sticky lg:top-22 shrink-0">
+      <div class="bg-white rounded-none lg:rounded-2xl border-0 lg:border border-slate-200 shadow-sm flex flex-col h-full overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+          <div>
+            <h2 class="font-bold text-slate-900 text-sm">Worksheet Problems (1–24)</h2>
+            <p class="text-xs text-slate-500">Select any problem to practice</p>
+          </div>
+          <button id="closeSidebarBtn" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">✕</button>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="px-3 py-2.5 bg-slate-50 border-b border-slate-100 flex flex-wrap gap-1.5">
+          <button data-filter="all" class="filter-btn active px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">All (24)</button>
+          <button data-filter="combine" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">Combine Terms</button>
+          <button data-filter="distribute" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">Distribute</button>
+          <button data-filter="both-sides" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">Both Sides</button>
+          <button data-filter="special" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">Special</button>
+        </div>
+
+        <!-- Problem List -->
+        <div id="problemListContainer" class="flex-1 overflow-y-auto p-2.5 space-y-1.5">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Tutor Area -->
+    <main class="flex-1 min-w-0 flex flex-col gap-5">
+
+      <!-- Top Problem Header Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span id="problemBadgeNumber" class="w-10 h-10 rounded-xl bg-slate-900 text-white font-bold math-font flex items-center justify-center text-base shadow-xs">
+            #1
+          </span>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="problemCategoryBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-800">
+                Combining Like Terms
+              </span>
+              <span id="problemStatusBadge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+                ✓ Mastered
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Solve the inequality step-by-step, then graph its solution.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="prevProblemBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition disabled:opacity-40">
+            ← Prev
+          </button>
+          <button id="resetProblemBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">
+            ↺ Restart
+          </button>
+          <button id="nextProblemBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition disabled:opacity-40">
+            Next →
+          </button>
+        </div>
+      </div>
+
+      <!-- Math Notebook Trail (Shows every algebraic step clearly) -->
+      <section class="notebook-card rounded-2xl border border-slate-200 overflow-hidden relative">
+        <!-- Red vertical notebook margin line -->
+        <div class="hidden sm:block absolute top-0 bottom-0 left-14 w-px bg-rose-300/80 pointer-events-none"></div>
+
+        <div class="bg-slate-50/90 backdrop-blur-xs border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-base">📓</span>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Math Notebook — Live Solution Trail</h3>
+          </div>
+          <span id="stepCounterPill" class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-200">
+            Step 1 of 2
+          </span>
+        </div>
+
+        <div id="notebookStepsContainer" class="p-5 sm:pl-20 sm:pr-8 space-y-4 min-h-[160px]">
+          <!-- Steps rendered here -->
+        </div>
+      </section>
+
+      <!-- Interactive Tutor Coaching Card -->
+      <section id="tutorPromptCard" class="bg-white rounded-2xl border-2 border-indigo-100 p-5 sm:p-6 shadow-sm transition-all">
+        <!-- Populated dynamically for either Algebra Step or Number Line Graphing Step or Completion -->
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    /**
+     * Complete dataset of all 24 problems from the Kuta Software Algebra 1
+     * "Multi-Step Inequalities" worksheet, decomposed into intuitive,
+     * pedagogically rich coaching steps.
+     */
+    const WORKSHEET_PROBLEMS = [
+      {
+        id: 1,
+        variable: 'n',
+        category: 'combine',
+        categoryLabel: 'Combining Like Terms',
+        initialExpr: '3 < -5n + 2n',
+        steps: [
+          {
+            currentExpr: '3 < -5n + 2n',
+            coachTag: 'Clean Up First',
+            prompt: 'Look at the right side: -5n + 2n. Before we try to isolate n, what should we do first?',
+            choices: [
+              {
+                text: 'Combine like terms on the right side (-5n + 2n = -3n)',
+                correct: true,
+                resultExpr: '3 < -3n',
+                actionNote: 'Combined like terms: -5n + 2n → -3n'
+              },
+              {
+                text: 'Add 5n to both sides right away',
+                correct: false,
+                feedback: 'Both -5n and +2n are already on the SAME side of the inequality! Just combine them together (-5 + 2 = -3) first to keep things clean.'
+              },
+              {
+                text: 'Divide both sides by 3',
+                correct: false,
+                feedback: 'Hold on! Combine the like terms (-5n + 2n) first so you can see the exact number multiplied by n.'
+              }
+            ]
+          },
+          {
+            currentExpr: '3 < -3n',
+            coachTag: 'n Wants to Be Alone!',
+            prompt: 'n wants to be alone! Right now, n is being multiplied by -3. How do we "undo" multiplying by -3?',
+            choices: [
+              {
+                text: 'Undo multiplying by -3 by dividing both sides by -3 (and FLIP < to >)',
+                correct: true,
+                resultExpr: '-1 > n   (or  n < -1)',
+                actionNote: 'Divided both sides by -3 & flipped inequality sign!'
+              },
+              {
+                text: 'Undo multiplying by -3 by dividing both sides by -3 (keep < the same)',
+                correct: false,
+                feedback: 'Watch out for the Golden Rule! Whenever you divide both sides by a NEGATIVE number (-3), the inequality sign must FLIP from < to >.'
+              },
+              {
+                text: 'Undo -3 by adding 3 to both sides',
+                correct: false,
+                feedback: 'Careful! -3 is attached to n by multiplication (-3 · n), not subtraction. To undo multiplication, we divide!'
+              }
+            ]
+          }
+        ],
+        graph: {
+          solutionText: 'n < -1',
+          boundary: -1,
+          minTick: -5,
+          maxTick: 3,
+          circleType: 'open', // < means open circle
+          direction: 'left',  // n is less than -1 -> shade left
+          explain: 'Since n < -1 (or -1 > n), n is strictly less than -1. That means an OPEN circle at -1 and shading to the LEFT.'
+        }
+      },
+      {
+        id: 2,
+        variable: 'x',
+        category: 'combine',
+        categoryLabel: 'Combining Like Terms',
+        initialExpr: '6x + 2 + 6x < 14',
+        steps: [
+          {
+            currentExpr: '6x + 2 + 6x < 14',
+            coachTag: 'Clean Up Each Side',
+            prompt: 'Look at the left side: 6x + 2 + 6x. We have two x-terms on the same side! What is our smartest first move?',
+            choices: [
+              {
+                text: 'Combine the like terms 6x + 6x to get 12x',
+                correct: true,
+                resultExpr: '12x + 2 < 14',
+                actionNote: 'Combined like terms: 6x + 6x → 12x'
+              },
+              {
+                text: 'Divide everything by 6',
+                correct: false,
+                feedback: 'Dividing by 6 right now would give us a messy fraction (2/6). Always combine like terms first!'
+              },
+              {
+                text: 'Subtract 6x from both sides',
+                correct: false,
+                feedback: 'Both 6x terms are on the LEFT side! We only subtract from both sides when moving across the inequality sign. Here, just add 6x + 6x.'
+              }
+            ]
+          },
+          {
+            currentExpr: '12x + 2 < 14',
+            coachTag: 'Numbers on One Side',
+            prompt: 'x wants to be alone! Right now x is multiplied by 12, and then 2 is added. Which operation do we "undo" FIRST?',
+            choices: [
+              {
+                text: 'Undo adding 2 by subtracting 2 from both sides',
+                correct: true,
+                resultExpr: '12x < 12',
+                actionNote: 'Subtracted 2 from both sides'
+              },
+              {
+                text: 'Undo multiplying by 12 by dividing both sides by 12',
+                correct: false,
+                feedback: 'Undo addition/subtraction BEFORE multiplication/division (reverse order of operations) so we avoid fractions!'
+              }
+            ]
+          },
+          {
+            currentExpr: '12x < 12',
+            coachTag: 'x Wants to Be Alone!',
+            prompt: 'Almost there! 12 is multiplied by x. How do we undo multiplying by 12?',
+            choices: [
+              {
+                text: 'Undo multiplying by 12 by dividing both sides by 12',
+                correct: true,
+                resultExpr: 'x < 1',
+                actionNote: 'Divided both sides by 12 (positive, so sign stays <)'
+              },
+              {
+                text: 'Divide both sides by 12 and flip the sign to >',
+                correct: false,
+                feedback: 'We divided by POSITIVE 12! Only flip the inequality sign when multiplying or dividing by a NEGATIVE number.'
+              }
+            ]
+          }
+        ],
+        graph: {
+          solutionText: 'x < 1',
+          boundary: 1,
+          minTick: -3,
+          maxTick: 5,
+          circleType: 'open',
+          direction: 'left',
+          explain: 'x < 1 uses an OPEN circle at 1 (since 1 is not included) and shades LEFT toward numbers smaller than 1.'
+        }
+      },
+      {
+        id: 3,
+        variable: 'p',
+        category: 'combine',
+        categoryLabel: 'Combining Like Terms',
+        initialExpr: '-p - 4p > -10',
+        steps: [
+          {
+            currentExpr: '-p - 4p > -10',
+            coachTag: 'Clean Up First',
+            prompt: 'Remember that -p means -1p. How can we simplify the left side (-1p - 4p)?',
+            choices: [
+              {
+                text: 'Combine like terms: -1p - 4p = -5p',
+                correct: true,
+                resultExpr: '-5p > -10',
+                actionNote: 'Combined like terms: -p - 4p → -5p'
+              },
+              {
+                text: 'Combine like terms: -p - 4p = -3p',
+                correct: false,
+                feedback: 'Check your signs: -1 minus 4 goes deeper into the negatives: -1 - 4 = -5, so -5p!'
+              },
+              {
+                text: 'Add 4p to both sides',
+                correct: false,
+                feedback: 'Both -p and -4p are already on the left side! Just combine them together.'
+              }
+            ]
+          },
+          {
+            currentExpr: '-5p > -10',
+            coachTag: 'p Wants to Be Alone!',
+            prompt: 'p is being multiplied by -5. How do we undo multiplying by -5?',
+            choices: [
+              {
+                text: 'Divide both sides by -5 and FLIP > to <',
+                correct: true,
+                resultExpr: 'p < 2',
+                actionNote: 'Divided by -5 & flipped inequality sign (> became <)'
+              },
+              {
+                text: 'Divide both sides by -5 and keep > the same',
+                correct: false,
+                feedback: 'Don’t forget the Golden Rule! Dividing by negative -5 flips > into <.'
+              },
+              {
+                text: 'Add 5 to both sides',
+                correct: false,
+                feedback: '-5 is multiplying p, not subtracting from p. Undo multiplication with division!'
+              }
+            ]
+          }
+        ],
+        graph: {
+          solutionText: 'p < 2',
+          boundary: 2,
+          minTick: -2,
+          maxTick: 6,
+          circleType: 'open',
+          direction: 'left',
+          explain: 'p < 2 has an OPEN circle at 2 and shades LEFT.'
+        }
+      },
+      {
+        id: 4,
+        variable: 'k',
+        category: 'combine',
+        categoryLabel: 'Combining Like Terms',
+        initialExpr: '18 ≥ 5k + 4k',
+        steps: [
+          {
+            currentExpr: '18 ≥ 5k + 4k',
+            coachTag: 'Clean Up First',
+            prompt: 'Look at the right side: 5k + 4k. What should we do first?',
+            choices: [
+              {
+                text: 'Combine like terms: 5k + 4k = 9k',
+                correct: true,
+                resultExpr: '18 ≥ 9k',
+                actionNote: 'Combined like terms: 5k + 4k → 9k'
+              },
+              {
+                text: 'Subtract 18 from both sides',
+                correct: false,
+                feedback: '18 is already alone on the left side! Just combine 5k + 4k on the right side.'
+              }
+            ]
+          },
+          {
+            currentExpr: '18 ≥ 9k',
+            coachTag: 'k Wants to Be Alone!',
+            prompt: '9 is multiplied by k. How do we undo multiplying by 9?',
+            choices: [
+              {
+                text: 'Undo multiplying by 9 by dividing both sides by 9',
+                correct: true,
+                resultExpr: '2 ≥ k   (or  k ≤ 2)',
+                actionNote: 'Divided both sides by positive 9'
+              },
+              {
+                text: 'Divide both sides by 9 and flip ≥ to ≤',
+                correct: false,
+                feedback: '9 is positive! We only flip the sign when multiplying or dividing by a NEGATIVE number.'
+              }
+            ]
+          }
+        ],
+        graph: {
+          solutionText: 'k ≤ 2',
+          boundary: 2,
+          minTick: -2,
+          maxTick: 6,
+          circleType: 'closed',
+          direction: 'left',
+          explain: '2 ≥ k means "2 is greater than or equal to k," which is the exact same as k ≤ 2! So we use a CLOSED circle at 2 and shade LEFT.'
+        }
+      },
+      {
+        id: 5,
+        variable: 'm',
+        category: 'combine',
+        categoryLabel: 'Combining Like Terms',
+        initialExpr: '9 ≥ -2m + 2 - 3',
+        steps: [
+          {
+            currentExpr: '9 ≥ -2m + 2 - 3',
+            coachTag: 'Clean Up Numbers First',
+            prompt: 'Look at the right side: -2m + 2 - 3. Notice there are two plain numbers (+2 and -3) we can combine first!',
+            choices: [
+              {
+                text: 'Combine the constants: +2 - 3 = -1',
+                correct: true,
+                resultExpr: '9 ≥ -2m - 1',
+                actionNote: 'Combined constants on right: 2 - 3 → -1'
+              },
+              {
+                text: 'Divide both sides by -2 right now',
+                correct: false,
+                feedback: 'Clean up +2 - 3 first! Simplifying each side makes the next steps much easier.'
+              }
+            ]
+          },
+          {
+            currentExpr: '9 ≥ -2m - 1',
+            coachTag: 'Get Numbers on One Side',
+            prompt: 'm wants to be alone! Right now m is multiplied by -2, and 1 is subtracted. Which operation should we "undo" first?',
+            choices: [
+              {
+                text: 'Undo subtracting 1 by adding 1 to both sides',
+                correct: true,
+                resultExpr: '10 ≥ -2m',
+                actionNote: 'Added 1 to both sides'
+              },
+              {
+                text: 'Undo multiplying by -2 by dividing by -2',
+                correct: false,
+                feedback: 'Undo the "- 1" first by adding 1 to both sides! Otherwise you’ll get fractions.'
+              }
+            ]
+          },
+          {
+            currentExpr: '10 ≥ -2m',
+            coachTag: 'm Wants to Be Alone!',
+            prompt: 'Now -2 is multiplied by m. How do we undo multiplying by -2?',
+            choices: [
+              {
+                text: 'Divide both sides by -2 and FLIP ≥ to ≤',
+                correct: true,
+                resultExpr: '-5 ≤ m   (or  m ≥ -5)',
+                actionNote: 'Divided both sides by -2 & flipped ≥ to ≤!'
+              },
+              {
+                text: 'Divide both sides by -2 and keep ≥ the same',
+                correct: false,
+                feedback: 'Golden Rule alert! Dividing by negative -2 means we MUST flip ≥ to ≤.'
+              }
+            ]
+          }
+        ],
+        graph: {
+          solutionText: 'm ≥ -5',
+          boundary: -5,
+          minTick: -8,
+          maxTick: 0,
+          circleType: 'closed',
+          direction: 'right',
+          explain: '-5 ≤ m means m is greater than or equal to -5 (m ≥ -5). Use a CLOSED circle at -5 and shade RIGHT.'
+        }
+      },
+      {
+        id: 6,
+        variable: 'x',
+        category: 'distribute',
+        categoryLabel: 'Distributive Property',
+        initialExpr: '-3 - 6(4x + 6) > -111',
+        steps: [
+          {
+            currentExpr: '-3 - 6(4x + 6) > -111',
+            coachTag: 'Unlock the Parentheses',
+            prompt: 'We see parentheses! Notice there is a -6 right outside (4x + 6). Should we subtract -3 - 6 first, or distribute -6?',
+            choices: [
+              {
+                text: 'Distribute -6 to both terms inside: -6(4x) and -6(6)',
+                correct: true,
+                resultExpr: '-3 - 24x - 36 > -111',
+                actionNote: 'Distributed -6 across (4x + 6) → -24x - 36'
+              },
+              {
+                text: 'Do -3 - 6 = -9 first, then distribute -9',
+                correct: false,
+                feedback: 'Careful! Order of operations (PEMDAS) says multiplication comes BEFORE subtraction! -6 is multiplying (4x + 6), so distribute -6 first.'
+              }
+            ]
+          },
+          {
+            currentExpr: '-3 - 24x - 36 > -111',
+            coachTag: 'Clean Up Like Terms',
+            prompt: 'Look at the left side: -3 - 24x - 36. Let’s combine the plain numbers (-3 and -36)!',
+            choices: [
+              {
+                text: 'Combine constants: -3 - 36 = -39',
+                correct: true,
+                resultExpr: '-24x - 39 > -111',
+                actionNote: 'Combined constants: -3 - 36 → -39'
+              },
+              {
+                text: 'Combine -3 - 36 = +39',
+                correct: false,
+                feedback: 'Watch your signs: -3 minus 36 adds up in the negative direction (-39), not positive!'
+              }
+            ]
+          },
+          {
+            currentExpr: '-24x - 39 > -111',
+            coachTag: 'Get Numbers on One Side',
+            prompt: 'x wants to be alone! How do we undo subtracting 39?',
+            choices: [
+              {
+                text: 'Undo subtracting 39 by adding 39 to both sides',
+                correct: true,
+                resultExpr: '-24x > -72',
+                actionNote: 'Added 39 to both sides (-111 + 39 = -72)'
+              },
+              {
+                text: 'Subtract 39 from both sides',
+                correct: false,
+                feedback: 'Since 39 is currently subtracted (- 39), we undo it with the opposite operation: ADD 39!'
+              }
+            ]
+          },
+          {
+            currentExpr: '-24x > -72',
+            coachTag: 'x Wants to Be Alone!',
+            prompt: 'Final algebra move: -24 is multiplied by x. How do we undo multiplying by -24?',
+            choices: [
+              {
+                text: 'Divide both sides by -24 and FLIP > to <',
+                correct: true,
+                resultExpr: 'x < 3',
+                actionNote: 'Divided by -24 & flipped > to < (-72 ÷ -24 = 3)'
+              },
+              {
+                text: 'Divide both sides by -24 and keep >',
+                correct: false,
+                feedback: 'Golden Rule reminder! Dividing by a negative (-24) always flips the inequality sign.'
+              }
+            ]
+          }
+        ],
+        graph: {
+          solutionText: 'x < 3',
+          boundary: 3,
+          minTick: -1,
+          maxTick: 7,
+          circleType: 'open',
+          direction: 'left',
+          explain: 'x < 3 uses an OPEN circle at 3 and shades LEFT.'
+        }
+      },
+      {
+        id: 7,
+        variable: 'n',
+        category: 'distribute',
+        categoryLabel: 'Distributive Property',
+        initialExpr: '6 - 4(6n + 7) ≥ 122',
+        steps: [
+          {
+            currentExpr: '6 - 4(6n + 7) ≥ 122',
+            coachTag: 'Unlock the Parentheses',
+            prompt: 'Remember: distribute -4 (including the negative sign!) into (6n + 7). What do we get?',
+            choices: [
+              {
+                text: 'Distribute -4: 6 - 24n - 28 ≥ 122',
+                correct: true,
+                resultExpr: '6 - 24n - 28 ≥ 122',
+                actionNote: 'Distributed -4 across (6n + 7) → -24n - 28'
+              },
+              {
+                text: 'Distribute -4: 6 - 24n + 28 ≥ 122',
+                correct: false,
+                feedback: 'Watch that second term! -4 times +7 equals -28, not +28.'
+              }
+            ]
+          },
+          {
+            currentExpr: '6 - 24n - 28 ≥ 122',
+            coachTag: 'Clean Up Like Terms',
+            prompt: 'Combine the plain numbers on the left side: 6 - 28.',
+            choices: [
+              {
+                text: 'Combine constants: 6 - 28 = -22',
+                correct: true,
+                resultExpr: '-24n - 22 ≥ 122',
+                actionNote: 'Combined constants: 6 - 28 → -22'
+              },
+              {
+                text: 'Combine constants: 6 - 28 = 22',
+                correct: false,
+                feedback: 'Since 28 is bigger than 6 and has a minus sign, 6 - 28 = -22.'
+              }
+            ]
+          },
+          {
+            currentExpr: '-24n - 22 ≥ 122',
+            coachTag: 'Get Numbers on One Side',
+            prompt: 'n wants to be alone! How do we undo subtracting 22?',
+            choices: [
+              {
+                text: 'Undo subtracting 22 by adding 22 to both sides',
+                correct: true,
+                resultExpr: '-24n ≥ 144',
+                actionNote: 'Added 22 to both sides (122 + 22 = 144)'
+              },
+              {
+                text: 'Subtract 22 from both sides',
+                correct: false,
+                feedback: 'We already have - 22, so we need the opposite operation (+ 22) to make zero!'
+              }
+            ]
+          },
+          {
+            currentExpr: '-24n ≥ 144',
+            coachTag: 'n Wants to Be Alone!',
+            prompt: 'Now -24 is multiplied by n. How do we undo multiplying by -24?',
+            choices: [
+              {
+                text: 'Divide both sides by -24 and FLIP ≥ to ≤',
+                correct: true,
+                resultExpr: 'n ≤ -6',
+                actionNote: 'Divided by -24 & flipped ≥ to ≤ (144 ÷ -24 = -6)'
+              },
+              {
+                text: 'Divide both sides by -24 and keep ≥',
+                correct: false,
+                feedback: 'Dividing by a negative number (-24) flips ≥ into ≤!'
+              }
+            ]
+          }
+        ],
+        graph: {
+          solutionText: 'n ≤ -6',
+          boundary: -6,
+          minTick: -10,
+          maxTick: -2,
+          circleType: 'closed',
+          direction: 'left',
+          explain: 'n ≤ -6 uses a CLOSED circle at -6 (because of ≤) and shades LEFT.'
+        }
+      },
+      {
+        id: 8,
+        variable: 'b',
+        category: 'distribute',
+        categoryLabel: 'Distributive Property',
+        initialExpr: '-138 ≥ -6(6b - 7)',
+        steps: [
+          {
+            currentExpr: '-138 ≥ -6(6b - 7)',
+            coachTag: 'Unlock the Parentheses',
+            prompt: 'Distribute -6 across (6b - 7). Watch out for -6 times -7!',
+            choices: [
+              {
+                text: 'Distribute -6: -138 ≥ -36b + 42',
+                correct: true,
+                resultExpr: '-138 ≥ -36b + 42',
+                actionNote: 'Distributed -6: -6(6b) = -36b and -6(-7) = +42'
+              },
+              {
+                text: 'Distribute -6: -138 ≥ -36b - 42',
+                correct: false,
+                feedback: 'A negative times a negative makes a POSITIVE! So -6 × (-7) = +42.'
+              }
+            ]
+          },
+          {
+            currentExpr: '-138 ≥ -36b + 42',
+            coachTag: 'Get Numbers on One Side',
+            prompt: 'b wants to be alone! Right now +42 is added to -36b. How do we undo adding 42?',
+            choices: [
+              {
+                text: 'Undo adding 42 by subtracting 42 from both sides',
+                correct: true,
+                resultExpr: '-180 ≥ -36b',
+                actionNote: 'Subtracted 42 from both sides (-138 - 42 = -180)'
+              },
+              {
+                text: 'Add 42 to both sides',
+                correct: false,
+                feedback: 'Since +42 is already added, subtracting 42 cancels it out!'
+              }
+            ]
+          },
+          {
+            currentExpr: '-180 ≥ -36b',
+            coachTag: 'b Wants to Be Alone!',
+            prompt: '-36 is multiplied by b. How do we undo multiplying by -36?',
+            choices: [
+              {
+                text: 'Divide both sides by -36 and FLIP ≥ to ≤',
+                correct: true,
+                resultExpr: '5 ≤ b   (or  b ≥ 5)',
+                actionNote: 'Divided by -36 & flipped ≥ to ≤ (-180 ÷ -36 = 5)'
+              },
+              {
+                text: 'Divide both sides by -36 and keep ≥',
+                correct: false,
+                feedback: 'Remember the Golden Rule: dividing by negative -36 flips ≥ to ≤!'
+              }
+            ]
+          }
+        ],
+        graph: {
+          solutionText: 'b ≥ 5',
+          boundary: 5,
+          minTick: 1,
+          maxTick: 9,
+          circleType: 'closed',
+          direction: 'right',
+          explain: '5 ≤ b is equivalent to b ≥ 5. Use a CLOSED circle at 5 and shade RIGHT.'
+        }
+      },
+      {
+        id: 9,
+        variable: 'r',
+        category: 'distribute',
+        categoryLabel: 'Distributive Property',
+        initialExpr: '167 < 6 + 7(2 - 7r)',
+        steps: [
+          {
+            currentExpr: '167 < 6 + 7(2 - 7r)',
+            coachTag: 'Unlock the Parentheses',
+            prompt: 'First things first: distribute +7 into (2 - 7r).',
+            choices: [
+              {
+                text: 'Distribute 7: 167 < 6 + 14 - 49r',
+                correct: true,
+                resultExpr: '167 < 6 + 14 - 49r',
+                actionNote: 'Distributed 7 across (2 - 7r) → 14 - 49r'
+              },
+              {
+                text: 'Add 6 + 7 = 13 first, then distribute 13',
+                correct: false,
+                feedback: 'Multiply before adding! Distribute the 7 into the parentheses before combining with 6.'
+              }
+            ]
+          },
+          {
+            currentExpr: '167 < 6 + 14 - 49r',
+            coachTag: 'Clean Up Like Terms',
+            prompt: 'Combine the plain numbers on the right side: 6 + 14.',
+            choices: [
+              {
+                text: 'Combine constants: 6 + 14 = 20',
+                correct: true,
+                resultExpr: '167 < 20 - 49r',
+                actionNote: 'Combined constants: 6 + 14 → 20'
+              },
+              {
+                text: 'Subtract 6 from 14 to get 8',
+                correct: false,
+                feedback: 'Both 6 and 14 are positive (+6 + 14), so they add up to 20!'
+              }
+            ]
+          },
+          {
+            currentExpr: '167 < 20 - 49r',
+            coachTag: 'Get Numbers on One Side',
+            prompt: 'r wants to be alone! Positive 20 is sitting on the right side. How do we undo +20?',
+            choices: [
+              {
+                text: 'Subtract 20 from both sides',
+                correct: true,
+                resultExpr: '147 < -49r',
+                actionNote: 'Subtracted 20 from both sides (167 - 20 = 147)'
+              },
+              {
+                text: 'Add 20 to both sides',
+                correct: false,
+                feedback: '20 is positive (+20), so subtracting 20 removes it from the right side!'
+              }
+            ]
+          },
+          {
+            currentExpr: '147 < -49r',
+            coachTag: 'r Wants to Be Alone!',
+            prompt: '-49 is multiplied by r. How do we undo multiplying by -49?',
+            choices: [
+              {
+                text: 'Divide both sides by -49 and FLIP < to >',
+                correct: true,
+                resultExpr: '-3 > r   (or  r < -3)',
+                actionNote: 'Divided by -49 & flipped < to > (147 ÷ -49 = -3)'
+              },
+              {
+                text: 'Divide both sides by -49 and keep <',
+                correct: false,
+                feedback: 'Dividing by negative -49 flips < into >!'
+              }
+            ]
+          }
+        ],
+        graph: {
+          solutionText: 'r < -3',
+          boundary: -3,
+          minTick: -7,
+          maxTick: 1,
+          circleType: 'open',
+          direction: 'left',
+          explain: '-3 > r means r < -3. Place an OPEN circle at -3 and shade LEFT.'
+        }
+      },
+      {
+        id: 10,
+        variable: 'r',
+        category: 'distribute',
+        categoryLabel: 'Distributive Property',
+        initialExpr: '5(6 + 3r) + 7 ≥ 127',
+        steps: [
+          {
+            currentExpr: '5(6 + 3r) + 7 ≥ 127',
+            coachTag: 'Unlock the Parentheses',
+            prompt: 'Let’s distribute 5 into (6 + 3r) to clear the parentheses.',
+            choices: [
+              {
+                text: 'Distribute 5: 30 + 15r + 7 ≥ 127',
+                correct: true,
+                resultExpr: '30 + 15r + 7 ≥ 127',
+                actionNote: 'Distributed 5 across (6 + 3r) → 30 + 15r'
+              },
+              {
+                text: 'Distribute 5 to 6 only: 30 + 3r + 7 ≥ 127',
+                correct: false,
+                feedback: 'Make sure 5 multiplies BOTH terms inside the parentheses: 5(6) = 30 AND 5(3r) = 15r!'
+              }
+            ]
+          },
+          {
+            currentExpr: '30 + 15r + 7 ≥ 127',
+            coachTag: 'Clean Up Like Terms',
+            prompt: 'Combine the plain numbers on the left side: 30 + 7.',
+            choices: [
+              {
+                text: 'Combine constants: 30 + 7 = 37',
+                correct: true,
+                resultExpr: '15r + 37 ≥ 127',
+                actionNote: 'Combined constants: 30 + 7 → 37'
+              },
+              {
+                text: 'Add 30 + 15r = 45r',
+                correct: false,
+                feedback: '30 has no variable r, so it cannot combine with 15r. Combine 30 + 7 instead!'
+              }
+            ]
+          },
+          {
+            currentExpr: '15r + 37 ≥ 127',
+            coachTag: 'Get Numbers on One Side',
+            prompt: 'r wants to be alone! How do we undo adding 37?',
+            choices: [
+              {
+                text: 'Undo adding 37 by subtracting 37 from both sides',
+                correct: true,
+                resultExpr: '15r ≥ 90',
+                actionNote: 'Subtracted 37 from both sides (127 - 37 = 90)'
+              },
+              {
+                text: 'Add 37 to both sides',
+                correct: false,
+                feedback: 'Since 37 is added, subtract 37 from both sides to cancel it.'
+              }
+            ]
+          },
+          {
+            currentExpr: '15r ≥ 90',
+            coachTag: 'r Wants to Be Alone!',
+            prompt: '15 is multiplied by r. How do we undo multiplying by 15?',
+            choices: [
+              {
+                text: 'Undo multiplying by 15 by dividing both sides by 15',
+                correct: true,
+                resultExpr: 'r ≥ 6',
+                actionNote: 'Divided both sides by positive 15 (90 ÷ 15 = 6)'
+              },
+              {
+                text: 'Divide by 15 and flip ≥ to ≤',
+                correct: false,
+                feedback: '15 is positive, so the inequality sign stays ≥!'
+              }
+            ]
+          }
+        ],
+        graph: {
+          solutionText: 'r ≥ 6',
+          boundary: 6,
+          minTick: 2,
+          maxTick: 10,
+          circleType: 'closed',
+          direction: 'right',
+          explain: 'r ≥ 6 uses a CLOSED circle at 6 and shades RIGHT.'
+        }
+      },
+      {
+        id: 11,
+        variable: 'x',
+        category: 'both-sides',
+        categoryLabel: 'Variables on Both Sides',
+        initialExpr: '-8x + 2x - 16 < -5x + 7x',
+        steps: [
+          {
+            currentExpr: '-8x + 2x - 16 < -5x + 7x',
+            coachTag: 'Clean Up Each Side First!',
+            prompt: 'Both sides have like terms! Combine -8x + 2x on the left AND -5x + 7x on the right.',
+            choices: [
+              {
+                text: 'Combine like terms on each side: -6x - 16 < 2x',
+                correct: true,
+                resultExpr: '-6x - 16 < 2x',
+                actionNote: 'Simplified both sides: -8x + 2x = -6x, and -5x + 7x = 2x'
+              },
+              {
+                text: 'Combine to get: -10x - 16 < 12x',
+                correct: false,
+                feedback: 'Watch your signs: -8 + 2 = -6, and -5 + 7 = +2!'
+              }
+            ]
+          },
+          {
+            currentExpr: '-6x - 16 < 2x',
+            coachTag: 'Variables on One Side, Numbers on the Other',
+            prompt: 'We have x on BOTH sides (-6x on the left, 2x on the right), and -16 is already on the left. Let’s move -6x to the right so all x’s join together!',
+            choices: [
+              {
+                text: 'Undo -6x by adding 6x to both sides',
+                correct: true,
+                resultExpr: '-16 < 8x',
+                actionNote: 'Added 6x to both sides (-6x + 6x = 0, 2x + 6x = 8x)'
+              },
+              {
+                text: 'Subtract 6x from both sides',
+                correct: false,
+                feedback: 'To cancel out -6x, we need the opposite: ADD 6x to both sides!'
+              }
+            ]
+          },
+          {
+            currentExpr: '-16 < 8x',
+            coachTag: 'x Wants to Be Alone!',
+            prompt: '8 is multiplied by x. How do we undo multiplying by 8?',
+            choices: [
+              {
+                text: 'Undo multiplying by 8 by dividing both sides by 8',
+                correct: true,
+                resultExpr: '-2 < x   (or  x > -2)',
+                actionNote: 'Divided both sides by positive 8 (-16 ÷ 8 = -2)'
+              },
+              {
+                text: 'Divide by 8 and flip < to > (because -16 is negative)',
+                correct: false,
+                feedback: 'Careful! Even though -16 is negative, we are dividing BY POSITIVE 8. You only flip the sign when the number you divide BY is negative!'
+              }
+            ]
+          }
+        ],
+        graph: {
+          solutionText: 'x > -2',
+          boundary: -2,
+          minTick: -6,
+          maxTick: 2,
+          circleType: 'open',
+          direction: 'right',
+          explain: '-2 < x means x is greater than -2 (x > -2). Place an OPEN circle at -2 and shade RIGHT.'
+        }
+      },
+      {
+        id: 12,
+        variable: 'x',
+        category: 'both-sides',
+        categoryLabel: 'Variables on Both Sides',
+        initialExpr: '-1 - 6x - 6 > -11 - 7x',
+        steps: [
+          {
+            currentExpr: '-1 - 6x - 6 > -11 - 7x',
+            coachTag: 'Clean Up Each Side First',
+            prompt: 'Look at the left side: -1 - 6x - 6. Let’s combine the plain numbers (-1 and -6) first.',
+            choices: [
+              {
+                text: 'Combine constants on left: -1 - 6 = -7',
+                correct: true,
+                resultExpr: '-6x - 7 > -11 - 7x',
+                actionNote: 'Combined constants on left: -1 - 6 → -7'
+              },
+              {
+                text: 'Combine -1 - 6 = +7',
+                correct: false,
+                feedback: '-1 minus 6 goes further negative: -7.'
+              }
+            ]
+          },
+          {
+            currentExpr: '-6x - 7 > -11 - 7x',
+            coachTag: 'Variables on One Side!',
+            prompt: 'We want all x’s on one side and all numbers on the other! Moving -7x to the left makes the x-coefficient positive. How do we move -7x?',
+            choices: [
+              {
+                text: 'Undo -7x by adding 7x to both sides',
+                correct: true,
+                resultExpr: 'x - 7 > -11',
+                actionNote: 'Added 7x to both sides (-6x + 7x = 1x)'
+              },
+              {
+                text: 'Subtract 7x from both sides',
+                correct: false,
+                feedback: 'Since it is -7x on the right, adding 7x cancels it out (-7x + 7x = 0)!'
+              }
+            ]
+          },
+          {
+            currentExpr: 'x - 7 > -11',
+            coachTag: 'x Wants to Be Alone!',
+            prompt: 'x almost has the whole left side to itself! How do we undo subtracting 7?',
+            choices: [
+              {
+                text: 'Undo subtracting 7 by adding 7 to both sides',
+                correct: true,
+                resultExpr: 'x > -4',
+                actionNote: 'Added 7 to both sides (-11 + 7 = -4)'
+              },
+              {
+                text: 'Subtract 7 from both sides',
+                correct: false,
+                feedback: 'Add 7 to undo - 7!'
+              }
+            ]
+          }
+        ],
+        graph: {
+          solutionText: 'x > -4',
+          boundary: -4,
+          minTick: -8,
+          maxTick: 0,
+          circleType: 'open',
+          direction: 'right',
+          explain: 'x > -4 uses an OPEN circle at -4 and shades RIGHT.'
+        }
+      },
+      {
+        id: 13,
+        variable: 'a',
+        category: 'both-sides',
+        categoryLabel: 'Variables on Both Sides',
+        initialExpr: 'a - 6 ≤ 15 + 8a',
+        steps: [
+          {
+            currentExpr: 'a - 6 ≤ 15 + 8a',
+            coachTag: 'Variables on One Side!',
+            prompt: 'We have 1a on the left and 8a on the right. Let’s get all a-terms onto the right side by moving 1a!',
+            choices: [
+              {
+                text: 'Undo +1a by subtracting a from both sides',
+                correct: true,
+                resultExpr: '-6 ≤ 15 + 7a',
+                actionNote: 'Subtracted a from both sides (8a - a = 7a)'
+              },
+              {
+                text: 'Add a to both sides',
+                correct: false,
+                feedback: 'Since a on the left is positive (+a), subtract a to remove it from the left side!'
+              }
+            ]
+          },
+          {
+            currentExpr: '-6 ≤ 15 + 7a',
+            coachTag: 'Numbers on the Other Side!',
+            prompt: 'Now all variables are on the right. Let’s move +15 to the left side so numbers and variables are separated!',
+            choices: [
+              {
+                text: 'Undo +15 by subtracting 15 from both sides',
+                correct: true,
+                resultExpr: '-21 ≤ 7a',
+                actionNote: 'Subtracted 15 from both sides (-6 - 15 = -21)'
+              },
+              {
+                text: 'Add 15 to both sides',
+                correct: false,
+                feedback: '15 is positive, so subtract 15 from both sides to cancel it!'
+              }
+            ]
+          },
+          {
+            currentExpr: '-21 ≤ 7a',
+            coachTag: 'a Wants to Be Alone!',
+            prompt: '7 is multiplied by a. How do we undo multiplying by 7?',
+            choices: [
+              {
+                text: 'Undo multiplying by 7 by dividing both sides by 7',
+                correct: true,
+                resultExpr: '-3 ≤ a   (or  a ≥ -3)',
+                actionNote: 'Divided both sides by positive 7 (-21 ÷ 7 = -3)'
+              },
+              {
+                text: 'Divide by 7 and flip ≤ to ≥',
+                correct: false,
+                feedback: 'We divided by POSITIVE 7, so the inequality sign stays ≤!'
+              }
+            ]
+          }
+        ],
+        graph: {
+          solutionText: 'a ≥ -3',
+          boundary: -3,
+          minTick: -7,
+          maxTick: 1,
+          circleType: 'closed',
+          direction: 'right',
+          explain: '-3 ≤ a means a ≥ -3. Use a CLOSED circle at -3 and shade RIGHT.'
+        }
+      },
+      {
+        id: 14,
+        variable: 'v',
+        category: 'both-sides',
+        categoryLabel: 'Variables on Both Sides',
+        initialExpr: '13 + 2v - 8 + 6 > -7 - v',
+        steps: [
+          {
+            currentExpr: '13 + 2v - 8 + 6 > -7 - v',
+            coachTag: 'Clean Up Each Side First!',
+            prompt: 'Look at all the plain numbers on the left: 13 - 8 + 6. Let’s combine them before moving anything across!',
+            choices: [
+              {
+                text: 'Combine constants on left: 13 - 8 + 6 = 11',
+                correct: true,
+                resultExpr: '11 + 2v > -7 - v',
+                actionNote: 'Combined constants on left: 13 - 8 + 6 → 11'
+              },
+              {
+                text: 'Combine constants to get 27',
+                correct: false,
+                feedback: 'Watch the minus sign in front of 8: 13 - 8 = 5, then 5 + 6 = 11!'
+              }
+            ]
+          },
+          {
+            currentExpr: '11 + 2v > -7 - v',
+            coachTag: 'Variables on One Side!',
+            prompt: 'We have +2v on the left and -1v on the right. Let’s bring all v-terms to the left side!',
+            choices: [
+              {
+                text: 'Undo -v on the right by adding v to both sides',
+                correct: true,
+                resultExpr: '11 + 3v > -7',
+                actionNote: 'Added v to both sides (2v + v = 3v)'
+              },
+              {
+                text: 'Subtract v from both sides',
+                correct: false,
+                feedback: 'Since it is -v on the right, adding v cancels it out (-v + v = 0)!'
+              }
+            ]
+          },
+          {
+            currentExpr: '11 + 3v > -7',
+            coachTag: 'Numbers on the Other Side!',
+            prompt: 'v wants to be alone! Let’s move +11 to the right side.',
+            choices: [
+              {
+                text: 'Undo +11 by subtracting 11 from both sides',
+                correct: true,
+                resultExpr: '3v > -18',
+                actionNote: 'Subtracted 11 from both sides (-7 - 11 = -18)'
+              },
+              {
+                text: 'Add 11 to both sides',
+                correct: false,
+                feedback: '11 is positive, so subtract 11 to cancel it!'
+              }
+            ]
+          },
+          {
+            currentExpr: '3v > -18',
+            coachTag: 'v Wants to Be Alone!',
+            prompt: '3 is multiplied by v. How do we undo multiplying by 3?',
+            choices: [
+              {
+                text: 'Undo multiplying by 3 by dividing both sides by 3',
+                correct: true,
+                resultExpr: 'v > -6',
+                actionNote: 'Divided both sides by positive 3 (-18 ÷ 3 = -6)'
+              },
+              {
+                text: 'Divide by 3 and flip > to <',
+                correct: false,
+                feedback: '3 is positive, so keep > the same!'
+              }
+            ]
+          }
+        ],
+        graph: {
+          solutionText: 'v > -6',
+          boundary: -6,
+          minTick: -10,
+          maxTick: -2,
+          circleType: 'open',
+          direction: 'right',
+          explain: 'v > -6 uses an OPEN circle at -6 and shades RIGHT.'
+        }
+      },
+      {
+        id: 15,
+        variable: 'n',
+        category: 'both-sides',
+        categoryLabel: 'Variables on Both Sides',
+        initialExpr: '-5n - 6n ≤ 8 - 8n - n',
+        steps: [
+          {
+            currentExpr: '-5n - 6n ≤ 8 - 8n - n',
+            coachTag: 'Clean Up Each Side First!',
+            prompt: 'Combine like terms on the left (-5n - 6n) AND on the right (-8n - 1n).',
+            choices: [
+              {
+                text: 'Combine like terms: -11n ≤ 8 - 9n',
+                correct: true,
+                resultExpr: '-11n ≤ 8 - 9n',
+                actionNote: 'Simplified each side: -5n - 6n = -11n, and -8n - n = -9n'
+              },
+              {
+                text: 'Combine like terms: -11n ≤ 8 - 7n',
+                correct: false,
+                feedback: 'Remember -n is -1n, so -8n - 1n = -9n!'
+              }
+            ]
+          },
+          {
+            currentExpr: '-11n ≤ 8 - 9n',
+            coachTag: 'Variables on One Side!',
+            prompt: '8 is already alone on the right side! Let’s move -9n to the left side so all n-terms are on the left.',
+            choices: [
+              {
+                text: 'Undo -9n by adding 9n to both sides',
+                correct: true,
+                resultExpr: '-2n ≤ 8',
+                actionNote: 'Added 9n to both sides (-11n + 9n = -2n)'
+              },
+              {
+                text: 'Subtract 9n from both sides',
+                correct: false,
+                feedback: 'Since it is -9n, add 9n to cancel it out!'
+              }
+            ]
+          },
+          {
+            currentExpr: '-2n ≤ 8',
+            coachTag: 'n Wants to Be Alone!',
+            prompt: '-2 is multiplied by n. How do we undo multiplying by -2?',
+            choices: [
+              {
+                text: 'Divide both sides by -2 and FLIP ≤ to ≥',
+                correct: true,
+                resultExpr: 'n ≥ -4',
+                actionNote: 'Divided by -2 & flipped ≤ to ≥ (8 ÷ -2 = -4)'
+              },
+              {
+                text: 'Divide both sides by -2 and keep ≤',
+                correct: false,
+                feedback: 'Golden Rule! Dividing by negative -2 flips ≤ into ≥.'
+              }
+            ]
+          }
+        ],
+        graph: {
+          solutionText: 'n ≥ -4',
+          boundary: -4,
+          minTick: -8,
+          maxTick: 0,
+          circleType: 'closed',
+          direction: 'right',
+          explain: 'n ≥ -4 uses a CLOSED circle at -4 and shades RIGHT.'
+        }
+      },
+      {
+        id: 16,
+        variable: 'x',
+        category: 'both-sides',
+        categoryLabel: 'Variables on Both Sides',
+        initialExpr: '-x < -x + 7(x - 2)',
+        steps: [
+          {
+            currentExpr: '-x < -x + 7(x - 2)',
+            coachTag: 'Unlock the Parentheses',
+            prompt: 'Let’s distribute 7 into (x - 2) on the right side first.',
+            choices: [
+              {
+                text: 'Distribute 7: -x < -x + 7x - 14',
+                correct: true,
+                resultExpr: '-x < -x + 7x - 14',
+                actionNote: 'Distributed 7 across (x - 2) → 7x - 14'
+              },
+              {
+                text: 'Distribute 7: -x < -x + 7x - 2',
+                correct: false,
+                feedback: 'Multiply 7 by BOTH terms inside: 7 × (-2) = -14!'
+              }
+            ]
+          },
+          {
+            currentExpr: '-x < -x + 7x - 14',
+            coachTag: 'Clean Up Like Terms',
+            prompt: 'Combine -x + 7x on the right side (or notice -x is on both sides!). Let’s combine -1x + 7x first.',
+            choices: [
+              {
+                text: 'Combine like terms on right: -x < 6x - 14',
+                correct: true,
+                resultExpr: '-x < 6x - 14',
+                actionNote: 'Combined like terms on right: -x + 7x → 6x'
+              },
+              {
+                text: 'Combine like terms on right: -x < -8x - 14',
+                correct: false,
+                feedback: '-1 + 7 = +6, so -x + 7x = 6x!'
+              }
+            ]
+          },
+          {
+            currentExpr: '-x < 6x - 14',
+            coachTag: 'Variables on One Side!',
+            prompt: 'Let’s move 6x to the left side (or add x to both sides). Let’s subtract 6x from both sides to put all x’s on the left!',
+            choices: [
+              {
+                text: 'Subtract 6x from both sides: -7x < -14',
+                correct: true,
+                resultExpr: '-7x < -14',
+                actionNote: 'Subtracted 6x from both sides (-x - 6x = -7x)'
+              },
+              {
+                text: 'Add 6x to both sides: 5x < -14',
+                correct: false,
+                feedback: 'If you add 6x to both sides, the right side becomes 6x + 6x = 12x instead of canceling!'
+              }
+            ]
+          },
+          {
+            currentExpr: '-7x < -14',
+            coachTag: 'x Wants to Be Alone!',
+            prompt: '-7 is multiplied by x. How do we undo multiplying by -7?',
+            choices: [
+              {
+                text: 'Divide both sides by -7 and FLIP < to >',
+                correct: true,
+                resultExpr: 'x > 2',
+                actionNote: 'Divided by -7 & flipped < to > (-14 ÷ -7 = 2)'
+              },
+              {
+                text: 'Divide both sides by -7 and keep <',
+                correct: false,
+                feedback: 'Dividing by negative -7 flips < into >!'
+              }
+            ]
+          }
+        ],
+        graph: {
+          solutionText: 'x > 2',
+          boundary: 2,
+          minTick: -2,
+          maxTick: 6,
+          circleType: 'open',
+          direction: 'right',
+          explain: 'x > 2 uses an OPEN circle at 2 and shades RIGHT.'
+        }
+      },
+      {
+        id: 17,
+        variable: 'n',
+        category: 'both-sides',
+        categoryLabel: 'Variables on Both Sides',
+        initialExpr: '-5n + 6 ≥ -7(5n - 6) - 6n',
+        steps: [
+          {
+            currentExpr: '-5n + 6 ≥ -7(5n - 6) - 6n',
+            coachTag: 'Unlock the Parentheses',
+            prompt: 'Distribute -7 into (5n - 6) on the right side. Watch those signs!',
+            choices: [
+              {
+                text: 'Distribute -7: -5n + 6 ≥ -35n + 42 - 6n',
+                correct: true,
+                resultExpr: '-5n + 6 ≥ -35n + 42 - 6n',
+                actionNote: 'Distributed -7: -7(5n) = -35n and -7(-6) = +42'
+              },
+              {
+                text: 'Distribute -7: -5n + 6 ≥ -35n - 42 - 6n',
+                correct: false,
+                feedback: 'Negative times negative is positive: -7 × (-6) = +42!'
+              }
+            ]
+          },
+          {
+            currentExpr: '-5n + 6 ≥ -35n + 42 - 6n',
+            coachTag: 'Clean Up Like Terms',
+            prompt: 'Combine the n-terms on the right side: -35n - 6n.',
+            choices: [
+              {
+                text: 'Combine like terms on right: -5n + 6 ≥ -41n + 42',
+                correct: true,
+                resultExpr: '-5n + 6 ≥ -41n + 42',
+                actionNote: 'Combined like terms on right: -35n - 6n → -41n'
+              },
+              {
+                text: 'Combine like terms on right: -5n + 6 ≥ -29n + 42',
+                correct: false,
+                feedback: '-35 minus 6 goes further negative: -41n!'
+              }
+            ]
+          },
+          {
+            currentExpr: '-5n + 6 ≥ -41n + 42',
+            coachTag: 'Variables on One Side!',
+            prompt: 'Let’s bring -41n to the left side so our n-coefficient becomes positive!',
+            choices: [
+              {
+                text: 'Undo -41n by adding 41n to both sides',
+                correct: true,
+                resultExpr: '36n + 6 ≥ 42',
+                actionNote: 'Added 41n to both sides (-5n + 41n = 36n)'
+              },
+              {
+                text: 'Subtract 41n from both sides',
+                correct: false,
+                feedback: 'Since it is -41n, add 41n to cancel it!'
+              }
+            ]
+          },
+          {
+            currentExpr: '36n + 6 ≥ 42',
+            coachTag: 'Numbers on the Other Side!',
+            prompt: 'n wants to be alone! Let’s undo +6 by subtracting 6 from both sides.',
+            choices: [
+              {
+                text: 'Subtract 6 from both sides: 36n ≥ 36',
+                correct: true,
+                resultExpr: '36n ≥ 36',
+                actionNote: 'Subtracted 6 from both sides (42 - 6 = 36)'
+              },
+              {
+                text: 'Add 6 to both sides: 36n ≥ 48',
+                correct: false,
+                feedback: 'Subtract 6 to undo +6!'
+              }
+            ]
+          },
+          {
+            currentExpr: '36n ≥ 36',
+            coachTag: 'n Wants to Be Alone!',
+            prompt: '36 is multiplied by n. How do we undo multiplying by 36?',
+            choices: [
+              {
+                text: 'Divide both sides by 36: n ≥ 1',
+                correct: true,
+                resultExpr: 'n ≥ 1',
+                actionNote: 'Divided both sides by positive 36 (36 ÷ 36 = 1)'
+              },
+              {
+                text: 'Divide by 36 and flip ≥ to ≤',
+                correct: false,
+                feedback: '36 is positive, so keep ≥!'
+              }
+            ]
+          }
+        ],
+        graph: {
+          solutionText: 'n ≥ 1',
+          boundary: 1,
+          minTick: -3,
+          maxTick: 5,
+          circleType: 'closed',
+          direction: 'right',
+          explain: 'n ≥ 1 uses a CLOSED circle at 1 and shades RIGHT.'
+        }
+      },
+      {
+        id: 18,
+        variable: 'p',
+        category: 'both-sides',
+        categoryLabel: 'Variables on Both Sides',
+        initialExpr: '3(p - 3) - 5p > -3p - 6',
+        steps: [
+          {
+            currentExpr: '3(p - 3) - 5p > -3p - 6',
+            coachTag: 'Unlock the Parentheses',
+            prompt: 'First, distribute 3 into (p - 3) on the left side.',
+            choices: [
+              {
+                text: 'Distribute 3: 3p - 9 - 5p > -3p - 6',
+                correct: true,
+                resultExpr: '3p - 9 - 5p > -3p - 6',
+                actionNote: 'Distributed 3 across (p - 3) → 3p - 9'
+              },
+              {
+                text: 'Distribute 3: 3p - 3 - 5p > -3p - 6',
+                correct: false,
+                feedback: 'Don’t forget to multiply 3 by -3 as well: 3 × (-3) = -9!'
+              }
+            ]
+          },
+          {
+            currentExpr: '3p - 9 - 5p > -3p - 6',
+            coachTag: 'Clean Up Like Terms',
+            prompt: 'Combine the p-terms on the left side: 3p - 5p.',
+            choices: [
+              {
+                text: 'Combine like terms on left: -2p - 9 > -3p - 6',
+                correct: true,
+                resultExpr: '-2p - 9 > -3p - 6',
+                actionNote: 'Combined like terms on left: 3p - 5p → -2p'
+              },
+              {
+                text: 'Combine like terms on left: 2p - 9 > -3p - 6',
+                correct: false,
+                feedback: '3 - 5 = -2, so it is -2p!'
+              }
+            ]
+          },
+          {
+            currentExpr: '-2p - 9 > -3p - 6',
+            coachTag: 'Variables on One Side!',
+            prompt: 'Let’s move -3p from the right side to the left side so our p-term becomes positive!',
+            choices: [
+              {
+                text: 'Undo -3p by adding 3p to both sides',
+                correct: true,
+                resultExpr: 'p - 9 > -6',
+                actionNote: 'Added 3p to both sides (-2p + 3p = 1p)'
+              },
+              {
+                text: 'Subtract 3p from both sides',
+                correct: false,
+                feedback: 'Add 3p to cancel -3p!'
+              }
+            ]
+          },
+          {
+            currentExpr: 'p - 9 > -6',
+            coachTag: 'p Wants to Be Alone!',
+            prompt: 'p wants to be alone! How do we undo subtracting 9?',
+            choices: [
+              {
+                text: 'Undo subtracting 9 by adding 9 to both sides',
+                correct: true,
+                resultExpr: 'p > 3',
+                actionNote: 'Added 9 to both sides (-6 + 9 = 3)'
+              },
+              {
+                text: 'Subtract 9 from both sides',
+                correct: false,
+                feedback: 'Add 9 to undo - 9!'
+              }
+            ]
+          }
+        ],
+        graph: {
+          solutionText: 'p > 3',
+          boundary: 3,
+          minTick: -1,
+          maxTick: 7,
+          circleType: 'open',
+          direction: 'right',
+          explain: 'p > 3 uses an OPEN circle at 3 and shades RIGHT.'
+        }
+      },
+      {
+        id: 19,
+        variable: 'k',
+        category: 'both-sides',
+        categoryLabel: 'Variables on Both Sides',
+        initialExpr: '28 - k ≥ 7(k - 4)',
+        steps: [
+          {
+            currentExpr: '28 - k ≥ 7(k - 4)',
+            coachTag: 'Unlock the Parentheses',
+            prompt: 'Distribute 7 into (k - 4) on the right side.',
+            choices: [
+              {
+                text: 'Distribute 7: 28 - k ≥ 7k - 28',
+                correct: true,
+                resultExpr: '28 - k ≥ 7k - 28',
+                actionNote: 'Distributed 7 across (k - 4) → 7k - 28'
+              },
+              {
+                text: 'Distribute 7: 28 - k ≥ 7k - 4',
+                correct: false,
+                feedback: 'Multiply 7 by -4 as well: 7 × (-4) = -28!'
+              }
+            ]
+          },
+          {
+            currentExpr: '28 - k ≥ 7k - 28',
+            coachTag: 'Variables on One Side!',
+            prompt: 'Let’s move -k from the left side to join 7k on the right side!',
+            choices: [
+              {
+                text: 'Undo -k by adding k to both sides',
+                correct: true,
+                resultExpr: '28 ≥ 8k - 28',
+                actionNote: 'Added k to both sides (7k + k = 8k)'
+              },
+              {
+                text: 'Subtract k from both sides',
+                correct: false,
+                feedback: 'Since it is -k on the left, add k to cancel it out!'
+              }
+            ]
+          },
+          {
+            currentExpr: '28 ≥ 8k - 28',
+            coachTag: 'Numbers on the Other Side!',
+            prompt: 'k wants to be alone! How do we undo subtracting 28 on the right side?',
+            choices: [
+              {
+                text: 'Undo subtracting 28 by adding 28 to both sides',
+                correct: true,
+                resultExpr: '56 ≥ 8k',
+                actionNote: 'Added 28 to both sides (28 + 28 = 56)'
+              },
+              {
+                text: 'Subtract 28 from both sides (0 ≥ 8k)',
+                correct: false,
+                feedback: 'Careful! On the right side it is - 28, so subtracting 28 would give -56. Add 28 to cancel it!'
+              }
+            ]
+          },
+          {
+            currentExpr: '56 ≥ 8k',
+            coachTag: 'k Wants to Be Alone!',
+            prompt: '8 is multiplied by k. How do we undo multiplying by 8?',
+            choices: [
+              {
+                text: 'Divide both sides by 8: 7 ≥ k (or k ≤ 7)',
+                correct: true,
+                resultExpr: '7 ≥ k   (or  k ≤ 7)',
+                actionNote: 'Divided both sides by positive 8 (56 ÷ 8 = 7)'
+              },
+              {
+                text: 'Divide by 8 and flip ≥ to ≤',
+                correct: false,
+                feedback: '8 is positive, so keep ≥!'
+              }
+            ]
+          }
+        ],
+        graph: {
+          solutionText: 'k ≤ 7',
+          boundary: 7,
+          minTick: 3,
+          maxTick: 11,
+          circleType: 'closed',
+          direction: 'left',
+          explain: '7 ≥ k means k ≤ 7. Place a CLOSED circle at 7 and shade LEFT.'
+        }
+      },
+      {
+        id: 20,
+        variable: 'x',
+        category: 'both-sides',
+        categoryLabel: 'Variables on Both Sides',
+        initialExpr: '28 - 7x ≤ -4(-7x - 7)',
+        steps: [
+          {
+            currentExpr: '28 - 7x ≤ -4(-7x - 7)',
+            coachTag: 'Unlock the Parentheses',
+            prompt: 'Distribute -4 into (-7x - 7). Watch out: negative times negative is positive!',
+            choices: [
+              {
+                text: 'Distribute -4: 28 - 7x ≤ 28x + 28',
+                correct: true,
+                resultExpr: '28 - 7x ≤ 28x + 28',
+                actionNote: 'Distributed -4: -4(-7x) = +28x and -4(-7) = +28'
+              },
+              {
+                text: 'Distribute -4: 28 - 7x ≤ -28x - 28',
+                correct: false,
+                feedback: 'Both terms inside are negative, and -4 is negative! (-4)(-7x) = +28x and (-4)(-7) = +28.'
+              }
+            ]
+          },
+          {
+            currentExpr: '28 - 7x ≤ 28x + 28',
+            coachTag: 'Variables on One Side!',
+            prompt: 'Let’s move -7x to the right side so all x-terms join together!',
+            choices: [
+              {
+                text: 'Undo -7x by adding 7x to both sides',
+                correct: true,
+                resultExpr: '28 ≤ 35x + 28',
+                actionNote: 'Added 7x to both sides (28x + 7x = 35x)'
+              },
+              {
+                text: 'Subtract 7x from both sides',
+                correct: false,
+                feedback: 'Add 7x to cancel -7x!'
+              }
+            ]
+          },
+          {
+            currentExpr: '28 ≤ 35x + 28',
+            coachTag: 'Numbers on the Other Side!',
+            prompt: 'x wants to be alone! How do we undo +28 on the right side?',
+            choices: [
+              {
+                text: 'Subtract 28 from both sides: 0 ≤ 35x',
+                correct: true,
+                resultExpr: '0 ≤ 35x',
+                actionNote: 'Subtracted 28 from both sides (28 - 28 = 0)'
+              },
+              {
+                text: 'Add 28 to both sides',
+                correct: false,
+                feedback: 'Subtract 28 to undo +28!'
+              }
+            ]
+          },
+          {
+            currentExpr: '0 ≤ 35x',
+            coachTag: 'x Wants to Be Alone!',
+            prompt: 'Zero divided by any non-zero number is 0! Divide both sides by 35.',
+            choices: [
+              {
+                text: 'Divide both sides by 35: 0 ≤ x (or x ≥ 0)',
+                correct: true,
+                resultExpr: '0 ≤ x   (or  x ≥ 0)',
+                actionNote: 'Divided both sides by positive 35 (0 ÷ 35 = 0)'
+              },
+              {
+                text: 'No solution because there is a 0',
+                correct: false,
+                feedback: '0 is a completely valid number on the number line! 0 ÷ 35 = 0, so x ≥ 0.'
+              }
+            ]
+          }
+        ],
+        graph: {
+          solutionText: 'x ≥ 0',
+          boundary: 0,
+          minTick: -4,
+          maxTick: 4,
+          circleType: 'closed',
+          direction: 'right',
+          explain: '0 ≤ x means x ≥ 0. Place a CLOSED circle at 0 and shade RIGHT.'
+        }
+      },
+      {
+        id: 21,
+        variable: 'k',
+        category: 'special',
+        categoryLabel: 'Special Case',
+        initialExpr: '-6(1 + 7k) + 7(1 + 6k) ≤ -2',
+        steps: [
+          {
+            currentExpr: '-6(1 + 7k) + 7(1 + 6k) ≤ -2',
+            coachTag: 'Unlock Both Parentheses',
+            prompt: 'Distribute -6 into the first parentheses AND +7 into the second parentheses!',
+            choices: [
+              {
+                text: 'Distribute both: -6 - 42k + 7 + 42k ≤ -2',
+                correct: true,
+                resultExpr: '-6 - 42k + 7 + 42k ≤ -2',
+                actionNote: 'Distributed -6 and +7 across both parentheses'
+              },
+              {
+                text: 'Distribute both: -6 + 42k + 7 + 42k ≤ -2',
+                correct: false,
+                feedback: 'Watch the first distribution: -6 × (+7k) = -42k!'
+              }
+            ]
+          },
+          {
+            currentExpr: '-6 - 42k + 7 + 42k ≤ -2',
+            coachTag: 'Whoa—Look at the k-Terms!',
+            prompt: 'Combine like terms on the left side (-42k + 42k and -6 + 7). What happens to k?!',
+            choices: [
+              {
+                text: 'The k-terms cancel out completely! We get 1 ≤ -2',
+                correct: true,
+                resultExpr: '1 ≤ -2   (False Statement!)',
+                actionNote: '-42k + 42k = 0 and -6 + 7 = 1 → 1 ≤ -2'
+              },
+              {
+                text: 'We get k + 1 ≤ -2',
+                correct: false,
+                feedback: '-42k + 42k equals ZERO k’s! The variable disappears completely.'
+              }
+            ]
+          },
+          {
+            currentExpr: '1 ≤ -2',
+            coachTag: 'Special Case Detective!',
+            prompt: 'All variables disappeared and left us with "1 ≤ -2". Is 1 less than or equal to -2?',
+            choices: [
+              {
+                text: 'No! 1 ≤ -2 is FALSE, so there is NO SOLUTION',
+                correct: true,
+                resultExpr: 'No Solution',
+                actionNote: '1 ≤ -2 is never true → No Solution'
+              },
+              {
+                text: 'Yes! All Real Numbers are solutions',
+                correct: false,
+                feedback: 'Check the number line: 1 is to the RIGHT of -2, so 1 is greater than -2, NEVER ≤ -2! A false statement means No Solution.'
+              }
+            ]
+          }
+        ],
+        graph: {
+          specialType: 'none',
+          solutionText: 'No Solution',
+          minTick: -4,
+          maxTick: 4,
+          explain: 'Because 1 ≤ -2 is NEVER true for any value of k, there are NO points to shade on the number line (No Solution).'
+        }
+      },
+      {
+        id: 22,
+        variable: 'x',
+        category: 'special',
+        categoryLabel: 'Special Case',
+        initialExpr: '-2(2 - 2x) - 4(x + 5) ≤ -24',
+        steps: [
+          {
+            currentExpr: '-2(2 - 2x) - 4(x + 5) ≤ -24',
+            coachTag: 'Unlock Both Parentheses',
+            prompt: 'Distribute -2 into (2 - 2x) AND distribute -4 into (x + 5). Watch the signs!',
+            choices: [
+              {
+                text: 'Distribute both: -4 + 4x - 4x - 20 ≤ -24',
+                correct: true,
+                resultExpr: '-4 + 4x - 4x - 20 ≤ -24',
+                actionNote: 'Distributed -2 and -4 across both parentheses'
+              },
+              {
+                text: 'Distribute both: -4 - 4x - 4x + 20 ≤ -24',
+                correct: false,
+                feedback: 'Check both signs: (-2)(-2x) = +4x, and (-4)(+5) = -20!'
+              }
+            ]
+          },
+          {
+            currentExpr: '-4 + 4x - 4x - 20 ≤ -24',
+            coachTag: 'Clean Up Like Terms',
+            prompt: 'Combine +4x - 4x and -4 - 20 on the left side!',
+            choices: [
+              {
+                text: 'The x-terms cancel out! We get -24 ≤ -24',
+                correct: true,
+                resultExpr: '-24 ≤ -24   (True Statement!)',
+                actionNote: '4x - 4x = 0 and -4 - 20 = -24 → -24 ≤ -24'
+              },
+              {
+                text: 'We get 8x - 24 ≤ -24',
+                correct: false,
+                feedback: '+4x and -4x are opposites, so they add to 0!'
+              }
+            ]
+          },
+          {
+            currentExpr: '-24 ≤ -24',
+            coachTag: 'Special Case Detective!',
+            prompt: 'Look closely at "-24 ≤ -24". Because of the "or equal to" bar (≤), is -24 ≤ -24 TRUE or FALSE?',
+            choices: [
+              {
+                text: 'TRUE! -24 equals -24, so ALL REAL NUMBERS are solutions',
+                correct: true,
+                resultExpr: 'All Real Numbers',
+                actionNote: '-24 ≤ -24 is always true → All Real Numbers'
+              },
+              {
+                text: 'FALSE! So No Solution',
+                correct: false,
+                feedback: 'Look at the symbol: ≤ means "less than OR EQUAL TO". Since -24 equals -24, this statement is ALWAYS TRUE!'
+              }
+            ]
+          }
+        ],
+        graph: {
+          specialType: 'all',
+          solutionText: 'All Real Numbers',
+          minTick: -4,
+          maxTick: 4,
+          explain: 'Since -24 ≤ -24 is ALWAYS true regardless of x, EVERY number on the number line works (All Real Numbers)!'
+        }
+      },
+      {
+        id: 23,
+        variable: 'x',
+        category: 'special',
+        categoryLabel: 'Special Case',
+        initialExpr: '3(1 - 2x) > 3 - 6x',
+        steps: [
+          {
+            currentExpr: '3(1 - 2x) > 3 - 6x',
+            coachTag: 'Unlock the Parentheses',
+            prompt: 'Distribute 3 into (1 - 2x) on the left side.',
+            choices: [
+              {
+                text: 'Distribute 3: 3 - 6x > 3 - 6x',
+                correct: true,
+                resultExpr: '3 - 6x > 3 - 6x',
+                actionNote: 'Distributed 3 across (1 - 2x) → 3 - 6x'
+              },
+              {
+                text: 'Distribute 3: 3 - 2x > 3 - 6x',
+                correct: false,
+                feedback: 'Multiply 3 by -2x as well: 3 × (-2x) = -6x!'
+              }
+            ]
+          },
+          {
+            currentExpr: '3 - 6x > 3 - 6x',
+            coachTag: 'Variables on One Side!',
+            prompt: 'Notice both sides have -6x! What happens if we add 6x to both sides?',
+            choices: [
+              {
+                text: 'Both -6x terms cancel out, leaving 3 > 3',
+                correct: true,
+                resultExpr: '3 > 3   (False Statement!)',
+                actionNote: 'Added 6x to both sides → 3 > 3'
+              },
+              {
+                text: 'We get 3 > 3 - 12x',
+                correct: false,
+                feedback: 'Adding 6x to -6x on the right gives 0, not -12x!'
+              }
+            ]
+          },
+          {
+            currentExpr: '3 > 3',
+            coachTag: 'Special Case Detective!',
+            prompt: 'Look at "3 > 3" (strictly greater than, NO equal bar). Can 3 ever be strictly greater than itself?',
+            choices: [
+              {
+                text: 'No! 3 > 3 is FALSE, so there is NO SOLUTION',
+                correct: true,
+                resultExpr: 'No Solution',
+                actionNote: '3 > 3 is strictly false → No Solution'
+              },
+              {
+                text: 'Yes! All Real Numbers',
+                correct: false,
+                feedback: 'Unlike ≤ or ≥, the symbol > does NOT include "equal to". 3 is not greater than 3, so this is FALSE → No Solution.'
+              }
+            ]
+          }
+        ],
+        graph: {
+          specialType: 'none',
+          solutionText: 'No Solution',
+          minTick: -4,
+          maxTick: 4,
+          explain: 'Because 3 > 3 is strictly FALSE, no value of x can ever make this inequality true (No Solution).'
+        }
+      },
+      {
+        id: 24,
+        variable: 'n',
+        category: 'special',
+        categoryLabel: 'Special Case',
+        initialExpr: '-2(5 + 6n) < 6(8 - 2n)',
+        steps: [
+          {
+            currentExpr: '-2(5 + 6n) < 6(8 - 2n)',
+            coachTag: 'Unlock Both Parentheses',
+            prompt: 'Distribute -2 on the left AND distribute 6 on the right!',
+            choices: [
+              {
+                text: 'Distribute both: -10 - 12n < 48 - 12n',
+                correct: true,
+                resultExpr: '-10 - 12n < 48 - 12n',
+                actionNote: 'Distributed -2 on left and 6 on right'
+              },
+              {
+                text: 'Distribute both: -10 + 12n < 48 - 12n',
+                correct: false,
+                feedback: 'Watch the left side: -2 × (+6n) = -12n!'
+              }
+            ]
+          },
+          {
+            currentExpr: '-10 - 12n < 48 - 12n',
+            coachTag: 'Variables on One Side!',
+            prompt: 'Both sides have -12n! Add 12n to both sides to see what remains.',
+            choices: [
+              {
+                text: 'Add 12n to both sides: -10 < 48',
+                correct: true,
+                resultExpr: '-10 < 48   (True Statement!)',
+                actionNote: 'Added 12n to both sides → -10 < 48'
+              },
+              {
+                text: 'Add 12n to both sides: -10 < 48 - 24n',
+                correct: false,
+                feedback: '-12n + 12n = 0 on BOTH sides!'
+              }
+            ]
+          },
+          {
+            currentExpr: '-10 < 48',
+            coachTag: 'Final Problem Boss!',
+            prompt: 'We are left with "-10 < 48". Is -10 always less than 48?',
+            choices: [
+              {
+                text: 'YES! -10 < 48 is ALWAYS TRUE → All Real Numbers',
+                correct: true,
+                resultExpr: 'All Real Numbers',
+                actionNote: '-10 < 48 is always true → All Real Numbers'
+              },
+              {
+                text: 'NO! No Solution',
+                correct: false,
+                feedback: 'Negative 10 is definitely less than positive 48! Since this is always true, EVERY real number is a solution.'
+              }
+            ]
+          }
+        ],
+        graph: {
+          specialType: 'all',
+          solutionText: 'All Real Numbers',
+          minTick: -4,
+          maxTick: 4,
+          explain: 'Since -10 < 48 is ALWAYS true for every possible number n, the solution is All Real Numbers!'
+        }
+      }
+    ];
+
+    // Application State
+    const state = {
+      currentProblemIndex: 0,
+      currentStepIndex: 0,
+      phase: 'solving', // 'solving' | 'graphing' | 'completed'
+      completedSteps: [], // array of { expr, actionNote }
+      masteredIds: new Set(JSON.parse(localStorage.getItem('kuta_ineq_mastered') || '[]')),
+      activeFilter: 'all',
+      // Graphing interactive state
+      selectedCircle: null,    // 'open' | 'closed'
+      selectedDirection: null, // 'left' | 'right'
+      selectedSpecial: null,   // 'none' | 'all'
+      graphFeedback: null,
+      stepFeedback: null
+    };
+
+    // DOM References
+    const problemListContainer = document.getElementById('problemListContainer');
+    const notebookStepsContainer = document.getElementById('notebookStepsContainer');
+    const tutorPromptCard = document.getElementById('tutorPromptCard');
+    const problemBadgeNumber = document.getElementById('problemBadgeNumber');
+    const problemCategoryBadge = document.getElementById('problemCategoryBadge');
+    const problemStatusBadge = document.getElementById('problemStatusBadge');
+    const stepCounterPill = document.getElementById('stepCounterPill');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+
+    function saveMastery() {
+      localStorage.setItem('kuta_ineq_mastered', JSON.stringify([...state.masteredIds]));
+      updateProgressUI();
+    }
+
+    function updateProgressUI() {
+      const count = state.masteredIds.size;
+      const pct = Math.round((count / WORKSHEET_PROBLEMS.length) * 100);
+      progressBar.style.width = `${pct}%`;
+      progressText.textContent = `${count}/24`;
+    }
+
+    function getCategoryBadgeClasses(category) {
+      switch (category) {
+        case 'combine': return 'bg-sky-100 text-sky-800 border border-sky-200';
+        case 'distribute': return 'bg-purple-100 text-purple-800 border border-purple-200';
+        case 'both-sides': return 'bg-amber-100 text-amber-800 border border-amber-200';
+        case 'special': return 'bg-rose-100 text-rose-800 border border-rose-200';
+        default: return 'bg-slate-100 text-slate-800';
+      }
+    }
+
+    function loadProblem(index) {
+      state.currentProblemIndex = index;
+      state.currentStepIndex = 0;
+      state.phase = 'solving';
+      state.completedSteps = [];
+      state.selectedCircle = null;
+      state.selectedDirection = null;
+      state.selectedSpecial = null;
+      state.graphFeedback = null;
+      state.stepFeedback = null;
+
+      renderSidebar();
+      renderWorkspace();
+      closeMobileSidebar();
+    }
+
+    function renderSidebar() {
+      const filtered = WORKSHEET_PROBLEMS.filter(p =>
+        state.activeFilter === 'all' ? true : p.category === state.activeFilter
+      );
+
+      problemListContainer.innerHTML = filtered.map(prob => {
+        const realIdx = prob.id - 1;
+        const isActive = realIdx === state.currentProblemIndex;
+        const isMastered = state.masteredIds.has(prob.id);
+
+        return `
+          <button
+            onclick="loadProblem(${realIdx})"
+            class="w-full text-left px-3 py-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${
+              isActive
+                ? 'bg-indigo-50/90 border-indigo-300 shadow-xs'
+                : 'bg-white border-transparent hover:bg-slate-50 hover:border-slate-200'
+            }"
+          >
+            <div class="min-w-0 flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-lg text-xs font-bold math-font flex items-center justify-center shrink-0 ${
+                isMastered
+                  ? 'bg-emerald-500 text-white'
+                  : isActive
+                    ? 'bg-indigo-600 text-white'
+                    : 'bg-slate-100 text-slate-600'
+              }">
+                ${isMastered ? '✓' : prob.id}
+              </span>
+              <span class="math-font text-xs font-semibold truncate ${isActive ? 'text-indigo-950' : 'text-slate-700'}">
+                ${prob.initialExpr}
+              </span>
+            </div>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${getCategoryBadgeClasses(prob.category)}">
+              ${prob.category === 'combine' ? 'Combine' : prob.category === 'distribute' ? 'Distribute' : prob.category === 'both-sides' ? 'Both Sides' : 'Special'}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderNotebook() {
+      const prob = WORKSHEET_PROBLEMS[state.currentProblemIndex];
+      const lines = [];
+
+      // Original given problem
+      lines.push(`
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pb-2 border-b border-slate-100">
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400 w-16 shrink-0">Given</span>
+            <span class="math-font text-lg sm:text-xl font-bold text-slate-900">${prob.initialExpr}</span>
+          </div>
+          <span class="text-xs text-slate-400 italic">Original worksheet inequality</span>
+        </div>
+      `);
+
+      // Completed intermediate & final algebra lines
+      state.completedSteps.forEach((item, idx) => {
+        const isLast = idx === state.completedSteps.length - 1;
+        lines.push(`
+          <div class="animate-step flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 py-1.5 px-3 rounded-xl ${
+            isLast ? 'bg-emerald-50/80 border border-emerald-200' : 'bg-slate-50/70'
+          }">
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-bold uppercase tracking-wider ${isLast ? 'text-emerald-700' : 'text-indigo-500'} w-16 shrink-0">
+                Line ${idx + 1}
+              </span>
+              <span class="math-font text-lg sm:text-xl font-bold ${isLast ? 'text-emerald-900' : 'text-slate-800'}">
+                ${item.expr}
+              </span>
+            </div>
+            <span class="text-xs font-medium ${isLast ? 'text-emerald-700' : 'text-slate-500'} flex items-center gap-1">
+              <span>↳</span> ${item.actionNote}
+            </span>
+          </div>
+        `);
+      });
+
+      notebookStepsContainer.innerHTML = lines.join('');
+    }
+
+    function renderWorkspace() {
+      const prob = WORKSHEET_PROBLEMS[state.currentProblemIndex];
+      const totalAlgebraSteps = prob.steps.length;
+
+      // Update Header Metadata
+      problemBadgeNumber.textContent = `#${prob.id}`;
+      problemCategoryBadge.textContent = prob.categoryLabel;
+      problemCategoryBadge.className = `px-2.5 py-0.5 rounded-full text-xs font-semibold ${getCategoryBadgeClasses(prob.category)}`;
+
+      if (state.masteredIds.has(prob.id)) {
+        problemStatusBadge.classList.remove('hidden');
+      } else {
+        problemStatusBadge.classList.add('hidden');
+      }
+
+      document.getElementById('prevProblemBtn').disabled = state.currentProblemIndex === 0;
+      document.getElementById('nextProblemBtn').disabled = state.currentProblemIndex === WORKSHEET_PROBLEMS.length - 1;
+
+      if (state.phase === 'solving') {
+        stepCounterPill.textContent = `Algebra Step ${state.currentStepIndex + 1} of ${totalAlgebraSteps}`;
+      } else if (state.phase === 'graphing') {
+        stepCounterPill.textContent = `Final Step: Graph Solution`;
+      } else {
+        stepCounterPill.textContent = `Completed!`;
+      }
+
+      renderNotebook();
+
+      if (state.phase === 'solving') {
+        renderAlgebraPrompt(prob);
+      } else if (state.phase === 'graphing') {
+        renderGraphingPrompt(prob);
+      } else {
+        renderCompletedCard(prob);
+      }
+    }
+
+    function renderAlgebraPrompt(prob) {
+      const step = prob.steps[state.currentStepIndex];
+      const letters = ['A', 'B', 'C', 'D'];
+
+      tutorPromptCard.innerHTML = `
+        <div class="animate-step">
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold shadow-xs">
+              ?
+            </span>
+            <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200">
+              ${step.coachTag}
+            </span>
+          </div>
+
+          <p class="text-base sm:text-lg font-semibold text-slate-900 leading-snug mb-2">
+            ${step.prompt}
+          </p>
+
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 mb-5">
+            <span class="text-xs font-medium text-slate-500">Working on:</span>
+            <span class="math-font text-sm sm:text-base font-bold text-slate-900">${step.currentExpr}</span>
+          </div>
+
+          <div class="space-y-3">
+            ${step.choices.map((choice, idx) => `
+              <button
+                onclick="handleAlgebraChoice(${idx})"
+                class="w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/40 transition flex items-start gap-3.5 group cursor-pointer"
+              >
+                <span class="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-indigo-600 group-hover:text-white text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 transition">
+                  ${letters[idx]}
+                </span>
+                <span class="text-sm sm:text-base font-medium text-slate-800 group-hover:text-slate-950">
+                  ${choice.text}
+                </span>
+              </button>
+            `).join('')}
+          </div>
+
+          ${state.stepFeedback ? `
+            <div id="feedbackBox" class="mt-4 p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-sm flex items-start gap-3 animate-shake">
+              <span class="text-lg leading-none mt-0.5">💡</span>
+              <div>
+                <p class="font-bold text-amber-900 mb-0.5">Not quite — let’s think about why:</p>
+                <p class="leading-relaxed">${state.stepFeedback}</p>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function handleAlgebraChoice(choiceIdx) {
+      const prob = WORKSHEET_PROBLEMS[state.currentProblemIndex];
+      const step = prob.steps[state.currentStepIndex];
+      const chosen = step.choices[choiceIdx];
+
+      if (chosen.correct) {
+        state.stepFeedback = null;
+        state.completedSteps.push({
+          expr: chosen.resultExpr,
+          actionNote: chosen.actionNote
+        });
+
+        if (state.currentStepIndex + 1 < prob.steps.length) {
+          state.currentStepIndex += 1;
+        } else {
+          state.phase = 'graphing';
+        }
+        renderWorkspace();
+      } else {
+        state.stepFeedback = chosen.feedback;
+        renderWorkspace();
+      }
+    }
+
+    function buildNumberLineSVG(prob) {
+      const g = prob.graph;
+      const min = g.minTick;
+      const max = g.maxTick;
+      const width = 560;
+      const height = 105;
+      const padX = 48;
+      const usableW = width - padX * 2;
+      const numSteps = max - min;
+      const stepPx = usableW / numSteps;
+      const y = 52;
+
+      const xForVal = (val) => padX + (val - min) * stepPx;
+
+      let ticksSvg = '';
+      for (let v = min; v <= max; v++) {
+        const x = xForVal(v);
+        const isBoundary = !g.specialType && v === g.boundary;
+        ticksSvg += `
+          <line x1="${x}" y1="${y - 8}" x2="${x}" y2="${y + 8}" stroke="${isBoundary ? '#4F46E5' : '#64748B'}" stroke-width="${isBoundary ? 2.5 : 1.75}" />
+          <text x="${x}" y="${y + 28}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="${isBoundary ? '700' : '500'}" fill="${isBoundary ? '#312E81' : '#475569'}">${v}</text>
+        `;
+      }
+
+      // Live Preview Overlay based on user selection
+      let overlaySvg = '';
+      if (g.specialType) {
+        if (state.selectedSpecial === 'all') {
+          overlaySvg = `
+            <line x1="${padX - 18}" y1="${y}" x2="${width - padX + 18}" y2="${y}" stroke="#10B981" stroke-width="6" stroke-linecap="round" />
+            <polygon points="${padX - 26},${y} ${padX - 12},${y - 8} ${padX - 12},${y + 8}" fill="#10B981" />
+            <polygon points="${width - padX + 26},${y} ${width - padX + 12},${y - 8} ${width - padX + 12},${y + 8}" fill="#10B981" />
+          `;
+        }
+      } else {
+        const bx = xForVal(g.boundary);
+        if (state.selectedDirection === 'left') {
+          overlaySvg += `
+            <line x1="${padX - 18}" y1="${y}" x2="${bx}" y2="${y}" stroke="#4F46E5" stroke-width="6" stroke-linecap="round" />
+            <polygon points="${padX - 26},${y} ${padX - 12},${y - 8} ${padX - 12},${y + 8}" fill="#4F46E5" />
+          `;
+        } else if (state.selectedDirection === 'right') {
+          overlaySvg += `
+            <line x1="${bx}" y1="${y}" x2="${width - padX + 18}" y2="${y}" stroke="#4F46E5" stroke-width="6" stroke-linecap="round" />
+            <polygon points="${width - padX + 26},${y} ${width - padX + 12},${y - 8} ${width - padX + 12},${y + 8}" fill="#4F46E5" />
+          `;
+        }
+
+        if (state.selectedCircle === 'open') {
+          overlaySvg += `
+            <circle cx="${bx}" cy="${y}" r="8.5" fill="#FFFFFF" stroke="#4F46E5" stroke-width="3.5" />
+          `;
+        } else if (state.selectedCircle === 'closed') {
+          overlaySvg += `
+            <circle cx="${bx}" cy="${y}" r="8.5" fill="#4F46E5" stroke="#312E81" stroke-width="2" />
+          `;
+        }
+      }
+
+      return `
+        <svg viewBox="0 0 ${width} ${height}" class="w-full max-w-xl mx-auto select-none">
+          <!-- Base number line -->
+          <line x1="${padX - 18}" y1="${y}" x2="${width - padX + 18}" y2="${y}" stroke="#94A3B8" stroke-width="2.5" />
+          <polygon points="${padX - 24},${y} ${padX - 14},${y - 6} ${padX - 14},${y + 6}" fill="#94A3B8" />
+          <polygon points="${width - padX + 24},${y} ${width - padX + 14},${y - 6} ${width - padX + 14},${y + 6}" fill="#94A3B8" />
+          ${ticksSvg}
+          ${overlaySvg}
+        </svg>
+      `;
+    }
+
+    function renderGraphingPrompt(prob) {
+      const g = prob.graph;
+      const isSpecial = Boolean(g.specialType);
+
+      tutorPromptCard.innerHTML = `
+        <div class="animate-step">
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center text-sm font-bold shadow-xs">
+              📈
+            </span>
+            <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Worksheet Part 2: Graph Its Solution
+            </span>
+          </div>
+
+          <p class="text-base sm:text-lg font-semibold text-slate-900 mb-1">
+            Awesome algebra! Now graph <span class="math-font text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-lg border border-indigo-200">${g.solutionText}</span> on the number line.
+          </p>
+          <p class="text-xs sm:text-sm text-slate-500 mb-4">
+            ${isSpecial
+              ? 'Since all variables canceled out, choose what the graph looks like:'
+              : `Choose the circle type at <strong>${g.boundary}</strong> and which direction to shade:`}
+          </p>
+
+          <!-- Live Interactive Number Line Preview -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-5">
+            ${buildNumberLineSVG(prob)}
+          </div>
+
+          ${isSpecial ? `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+              <button
+                onclick="selectSpecialGraph('none')"
+                class="p-4 rounded-xl border-2 text-left transition ${
+                  state.selectedSpecial === 'none'
+                    ? 'border-indigo-600 bg-indigo-50/70'
+                    : 'border-slate-200 hover:border-indigo-300'
+                }"
+              >
+                <div class="font-bold text-sm text-slate-900 mb-0.5">∅ Empty Number Line (No Solution)</div>
+                <div class="text-xs text-slate-500">Nothing is shaded because the inequality is false.</div>
+              </button>
+              <button
+                onclick="selectSpecialGraph('all')"
+                class="p-4 rounded-xl border-2 text-left transition ${
+                  state.selectedSpecial === 'all'
+                    ? 'border-indigo-600 bg-indigo-50/70'
+                    : 'border-slate-200 hover:border-indigo-300'
+                }"
+              >
+                <div class="font-bold text-sm text-slate-900 mb-0.5">↔ Shade Entire Line (All Real Numbers)</div>
+                <div class="text-xs text-slate-500">Every number works because the inequality is always true.</div>
+              </button>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+              <!-- Circle Type -->
+              <div class="bg-slate-50/70 p-3.5 rounded-xl border border-slate-200">
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">1. Circle at ${g.boundary}</p>
+                <div class="grid grid-cols-2 gap-2">
+                  <button
+                    onclick="selectCircle('open')"
+                    class="py-2.5 px-3 rounded-xl border-2 text-xs font-bold transition flex flex-col items-center gap-1 ${
+                      state.selectedCircle === 'open'
+                        ? 'border-indigo-600 bg-indigo-50 text-indigo-900'
+                        : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300'
+                    }"
+                  >
+                    <span class="w-4 h-4 rounded-full border-2 border-indigo-600 bg-white inline-block"></span>
+                    <span>Open (&lt; or &gt;)</span>
+                  </button>
+                  <button
+                    onclick="selectCircle('closed')"
+                    class="py-2.5 px-3 rounded-xl border-2 text-xs font-bold transition flex flex-col items-center gap-1 ${
+                      state.selectedCircle === 'closed'
+                        ? 'border-indigo-600 bg-indigo-50 text-indigo-900'
+                        : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300'
+                    }"
+                  >
+                    <span class="w-4 h-4 rounded-full bg-indigo-600 inline-block"></span>
+                    <span>Closed (≤ or ≥)</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Shade Direction -->
+              <div class="bg-slate-50/70 p-3.5 rounded-xl border border-slate-200">
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">2. Shade Direction</p>
+                <div class="grid grid-cols-2 gap-2">
+                  <button
+                    onclick="selectDirection('left')"
+                    class="py-2.5 px-3 rounded-xl border-2 text-xs font-bold transition flex flex-col items-center gap-1 ${
+                      state.selectedDirection === 'left'
+                        ? 'border-indigo-600 bg-indigo-50 text-indigo-900'
+                        : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300'
+                    }"
+                  >
+                    <span class="text-base leading-none">←</span>
+                    <span>Shade Left</span>
+                  </button>
+                  <button
+                    onclick="selectDirection('right')"
+                    class="py-2.5 px-3 rounded-xl border-2 text-xs font-bold transition flex flex-col items-center gap-1 ${
+                      state.selectedDirection === 'right'
+                        ? 'border-indigo-600 bg-indigo-50 text-indigo-900'
+                        : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300'
+                    }"
+                  >
+                    <span class="text-base leading-none">→</span>
+                    <span>Shade Right</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `}
+
+          <button
+            onclick="checkGraph()"
+            class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm sm:text-base shadow-sm transition cursor-pointer"
+          >
+            Check My Graph ✓
+          </button>
+
+          ${state.graphFeedback ? `
+            <div class="mt-4 p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-sm flex items-start gap-3 animate-shake">
+              <span class="text-lg leading-none mt-0.5">🧭</span>
+              <div>
+                <p class="font-bold text-amber-900 mb-0.5">Adjust your graph:</p>
+                <p>${state.graphFeedback}</p>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function selectCircle(type) {
+      state.selectedCircle = type;
+      state.graphFeedback = null;
+      renderWorkspace();
+    }
+
+    function selectDirection(dir) {
+      state.selectedDirection = dir;
+      state.graphFeedback = null;
+      renderWorkspace();
+    }
+
+    function selectSpecialGraph(val) {
+      state.selectedSpecial = val;
+      state.graphFeedback = null;
+      renderWorkspace();
+    }
+
+    function checkGraph() {
+      const prob = WORKSHEET_PROBLEMS[state.currentProblemIndex];
+      const g = prob.graph;
+
+      if (g.specialType) {
+        if (!state.selectedSpecial) {
+          state.graphFeedback = 'Pick one of the two number line options above first!';
+          renderWorkspace();
+          return;
+        }
+        if (state.selectedSpecial === g.specialType) {
+          completeCurrentProblem();
+        } else {
+          state.graphFeedback = g.specialType === 'none'
+            ? 'Remember: this inequality ended in a FALSE statement, so no numbers satisfy it!'
+            : 'Remember: this inequality ended in a TRUE statement, so EVERY real number satisfies it!';
+          renderWorkspace();
+        }
+        return;
+      }
+
+      if (!state.selectedCircle || !state.selectedDirection) {
+        state.graphFeedback = 'Select BOTH a circle type (Open or Closed) and a shading direction (Left or Right)!';
+        renderWorkspace();
+        return;
+      }
+
+      if (state.selectedCircle !== g.circleType) {
+        state.graphFeedback = g.circleType === 'open'
+          ? `Look at the inequality sign in "${g.solutionText}": since it is strictly < or > (no "or equal to" line underneath), ${g.boundary} is NOT included—use an OPEN circle!`
+          : `Look at the inequality sign in "${g.solutionText}": since it has the "or equal to" line (≤ or ≥), ${g.boundary} IS included—use a CLOSED solid circle!`;
+        renderWorkspace();
+        return;
+      }
+
+      if (state.selectedDirection !== g.direction) {
+        state.graphFeedback = g.direction === 'left'
+          ? `Read "${g.solutionText}" starting from the variable: ${prob.variable} is LESS than ${g.boundary}. Smaller numbers are to the LEFT!`
+          : `Read "${g.solutionText}" starting from the variable: ${prob.variable} is GREATER than ${g.boundary}. Larger numbers are to the RIGHT!`;
+        renderWorkspace();
+        return;
+      }
+
+      completeCurrentProblem();
+    }
+
+    function completeCurrentProblem() {
+      const prob = WORKSHEET_PROBLEMS[state.currentProblemIndex];
+      state.masteredIds.add(prob.id);
+      saveMastery();
+      state.phase = 'completed';
+      renderSidebar();
+      renderWorkspace();
+    }
+
+    function renderCompletedCard(prob) {
+      const hasNext = state.currentProblemIndex < WORKSHEET_PROBLEMS.length - 1;
+      tutorPromptCard.innerHTML = `
+        <div class="animate-step text-center py-2">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-3 shadow-xs">
+            🎉
+          </div>
+          <h3 class="text-xl font-extrabold text-slate-900 mb-1">
+            Problem #${prob.id} Mastered!
+          </h3>
+          <p class="text-sm text-slate-600 max-w-lg mx-auto mb-4">
+            ${prob.graph.explain}
+          </p>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-5 max-w-xl mx-auto">
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2">
+              Final Solution: <span class="math-font text-sm">${prob.graph.solutionText}</span>
+            </div>
+            ${buildNumberLineSVG(prob)}
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button
+              onclick="loadProblem(${state.currentProblemIndex})"
+              class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
+            >
+              ↺ Practice Again
+            </button>
+            ${hasNext ? `
+              <button
+                onclick="loadProblem(${state.currentProblemIndex + 1})"
+                class="px-6 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition"
+              >
+                Next Problem (#${prob.id + 1}) →
+              </button>
+            ` : `
+              <button
+                onclick="loadProblem(0)"
+                class="px-6 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition"
+              >
+                🏆 All 24 Done! Back to #1
+              </button>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // Mobile Sidebar & Modal Event Listeners
+    const problemSidebar = document.getElementById('problemSidebar');
+    const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+
+    function openMobileSidebar() {
+      problemSidebar.classList.remove('-translate-x-full');
+      sidebarBackdrop.classList.remove('hidden');
+    }
+
+    function closeMobileSidebar() {
+      problemSidebar.classList.add('-translate-x-full');
+      sidebarBackdrop.classList.add('hidden');
+    }
+
+    document.getElementById('mobileMenuBtn').addEventListener('click', openMobileSidebar);
+    document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+    sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+
+    // Filter Buttons
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.className = 'filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition';
+        });
+        btn.className = 'filter-btn active px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition';
+        state.activeFilter = btn.dataset.filter;
+        renderSidebar();
+      });
+    });
+
+    // Prev / Next / Restart Controls
+    document.getElementById('prevProblemBtn').addEventListener('click', () => {
+      if (state.currentProblemIndex > 0) loadProblem(state.currentProblemIndex - 1);
+    });
+    document.getElementById('nextProblemBtn').addEventListener('click', () => {
+      if (state.currentProblemIndex < WORKSHEET_PROBLEMS.length - 1) loadProblem(state.currentProblemIndex + 1);
+    });
+    document.getElementById('resetProblemBtn').addEventListener('click', () => {
+      loadProblem(state.currentProblemIndex);
+    });
+
+    // Golden Rule Modal
+    const goldenRuleModal = document.getElementById('goldenRuleModal');
+    document.getElementById('goldenRuleBtn').addEventListener('click', () => goldenRuleModal.classList.remove('hidden'));
+    document.getElementById('closeGoldenRuleBtn').addEventListener('click', () => goldenRuleModal.classList.add('hidden'));
+    document.getElementById('gotItGoldenRuleBtn').addEventListener('click', () => goldenRuleModal.classList.add('hidden'));
+    goldenRuleModal.addEventListener('click', (e) => {
+      if (e.target === goldenRuleModal) goldenRuleModal.classList.add('hidden');
+    });
+
+    // Initialize App
+    updateProgressUI();
+    loadProblem(0);
+  </script>
+</body>
+</html>
