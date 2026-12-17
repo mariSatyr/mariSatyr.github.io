@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Triangle Twins! (Altitude & Similar Triangles)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka (playful headings) & Nunito (clean readable body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-cream: #FFFDF7;
+      --big-indigo: #4F46E5;
+      --big-indigo-light: #EEF2FF;
+      --med-teal: #0D9488;
+      --med-teal-light: #CCFBF1;
+      --small-amber: #D97706;
+      --small-amber-light: #FEF3C7;
+      --angle-coral: #F43F5E;
+      --angle-teal: #06B6D4;
+      --angle-purple: #8B5CF6;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--bg-cream);
+      background-image:
+        radial-gradient(#E5E7EB 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: #1E293B;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Custom kid-friendly range slider */
+    input[type="range"].fun-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 12px;
+      border-radius: 9999px;
+      outline: none;
+      transition: background 0.2s;
+    }
+
+    input[type="range"].fun-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 4px solid #4F46E5;
+      box-shadow: 0 3px 8px rgba(79, 70, 229, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].fun-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    input[type="range"].fun-slider::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 4px solid #4F46E5;
+      box-shadow: 0 3px 8px rgba(79, 70, 229, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].amber-slider::-webkit-slider-thumb {
+      border-color: #D97706;
+      box-shadow: 0 3px 8px rgba(217, 119, 6, 0.35);
+    }
+    input[type="range"].teal-slider::-webkit-slider-thumb {
+      border-color: #0D9488;
+      box-shadow: 0 3px 8px rgba(13, 148, 136, 0.35);
+    }
+
+    /* Smooth tab transitions */
+    .tab-panel {
+      display: none;
+      animation: popIn 0.3s ease-out;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .card-shadow {
+      box-shadow: 0 8px 0 rgba(15, 23, 42, 0.06), 0 12px 24px -6px rgba(15, 23, 42, 0.08);
+    }
+
+    .btn-bouncy {
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn-bouncy:active {
+      transform: translateY(3px);
+    }
+
+    /* Confetti canvas overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Confetti Canvas for Quiz Celebration -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Header -->
+  <header class="w-full max-w-6xl mx-auto px-4 pt-6 pb-4">
+    <div class="bg-white rounded-3xl border-2 border-indigo-100 p-4 sm:p-6 card-shadow flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-teal-400 flex items-center justify-center shadow-lg shrink-0">
+          <!-- Playful Logo Icon -->
+          <svg viewBox="0 0 48 48" class="w-9 h-9" fill="none">
+            <polygon points="8,36 40,36 18,10" fill="#FFFFFF" fill-opacity="0.25" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>
+            <line x1="18" y1="10" x2="18" y2="36" stroke="#FDE047" stroke-width="3" stroke-linecap="round"/>
+            <rect x="18" y="31" width="5" height="5" fill="#FDE047"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-slate-800 leading-tight">
+            Triangle <span class="text-indigo-600">Twins</span><span class="text-amber-500">!</span>
+          </h1>
+          <p class="text-sm sm:text-base text-slate-500 font-semibold">
+            How one straight drop (altitude) makes <span class="text-teal-600 font-bold">3 similar right triangles</span>!
+          </p>
+        </div>
+      </div>
+
+      <!-- Color Legend Badges -->
+      <div class="flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm font-bold">
+        <span class="px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center gap-1.5">
+          <span class="w-3 h-3 rounded-full bg-indigo-600 inline-block"></span> Big △ABD
+        </span>
+        <span class="px-3 py-1.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200 flex items-center gap-1.5">
+          <span class="w-3 h-3 rounded-full bg-teal-600 inline-block"></span> Medium △CBA
+        </span>
+        <span class="px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1.5">
+          <span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> Small △CAD
+        </span>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="mt-5 grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Lesson Sections">
+      <button data-tab="explore" class="tab-btn active-tab btn-bouncy rounded-2xl p-3 font-display font-semibold text-sm sm:text-base border-2 bg-indigo-600 text-white border-indigo-700 shadow-md flex items-center justify-center gap-2">
+        <span>✂️</span> Explore & Split!
+      </button>
+      <button data-tab="proof" class="tab-btn btn-bouncy rounded-2xl p-3 font-display font-semibold text-sm sm:text-base border-2 bg-white text-slate-700 border-slate-200 hover:border-teal-300 flex items-center justify-center gap-2">
+        <span>💡</span> Why It Works
+      </button>
+      <button data-tab="ratio" class="tab-btn btn-bouncy rounded-2xl p-3 font-display font-semibold text-sm sm:text-base border-2 bg-white text-slate-700 border-slate-200 hover:border-amber-300 flex items-center justify-center gap-2">
+        <span>⚙️</span> Ratio Machine
+      </button>
+      <button data-tab="quiz" class="tab-btn btn-bouncy rounded-2xl p-3 font-display font-semibold text-sm sm:text-base border-2 bg-white text-slate-700 border-slate-200 hover:border-rose-300 flex items-center justify-center gap-2">
+        <span>🏆</span> Mini Quiz
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 pb-12">
+
+    <!-- ================================================================
+         TAB 1: EXPLORE & SPLIT! (HERO INTERACTIVE LAB)
+         ================================================================ -->
+    <section id="tab-explore" class="tab-panel active">
+      <div class="bg-white rounded-3xl border-2 border-indigo-100 p-4 sm:p-6 card-shadow">
+
+        <!-- Intro Banner -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-800">
+              Slide &amp; Split the Right Triangle!
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base">
+              Draw the altitude <strong class="text-purple-600">AC</strong> from the right angle <strong class="text-purple-600">A</strong> to the hypotenuse <strong class="text-indigo-600">DB</strong>. Hit the big button to pull all 3 triangles apart and line them up!
+            </p>
+          </div>
+          <!-- Angle Color Key -->
+          <div class="flex items-center gap-3 bg-slate-50 px-4 py-2 rounded-2xl border border-slate-200 text-xs sm:text-sm font-bold shrink-0">
+            <span class="flex items-center gap-1.5 text-purple-700">
+              <span class="w-3 h-3 rounded-sm bg-purple-500"></span> 90°
+            </span>
+            <span class="flex items-center gap-1.5 text-rose-600">
+              <span class="w-3 h-3 rounded-full bg-rose-500"></span> ∠D (<span id="legend-angle-d">56</span>°)
+            </span>
+            <span class="flex items-center gap-1.5 text-cyan-600">
+              <span class="w-3 h-3 rounded-full bg-cyan-500"></span> ∠B (<span id="legend-angle-b">34</span>°)
+            </span>
+          </div>
+        </div>
+
+        <!-- Interactive SVG Canvas -->
+        <div class="w-full rounded-3xl bg-gradient-to-b from-slate-50 to-indigo-50/40 border-2 border-dashed border-indigo-200 overflow-hidden mb-5">
+          <svg id="explore-svg" viewBox="0 0 920 400" class="w-full h-auto block select-none" aria-label="Interactive Right Triangle with Altitude">
+            <!-- JS renders the animated triangles here -->
+          </svg>
+        </div>
+
+        <!-- Controls Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center bg-indigo-50/60 p-4 rounded-2xl border border-indigo-100 mb-6">
+          <!-- Shape / Angle Slider -->
+          <div class="lg:col-span-5">
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="angle-slider" class="font-bold text-slate-700 text-sm sm:text-base">
+                📐 Change ∠D (Triangle Shape):
+              </label>
+              <span id="angle-d-badge" class="px-2.5 py-0.5 rounded-full bg-rose-500 text-white font-bold text-sm">56°</span>
+            </div>
+            <input id="angle-slider" type="range" min="25" max="65" value="56" step="1"
+                   class="fun-slider w-full bg-gradient-to-r from-cyan-200 via-indigo-200 to-rose-200" />
+            <div class="flex justify-between text-xs font-bold text-slate-400 mt-1">
+              <span>25° (Tall &amp; pointy)</span>
+              <span>45° (Twin halves!)</span>
+              <span>65° (Wide &amp; cozy)</span>
+            </div>
+          </div>
+
+          <!-- Split & Rotate Button + Slider -->
+          <div class="lg:col-span-7 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+            <button id="toggle-split-btn" class="btn-bouncy shrink-0 px-5 py-3.5 rounded-2xl font-display font-bold text-base sm:text-lg text-white bg-gradient-to-r from-indigo-600 via-purple-600 to-teal-500 shadow-lg border-b-4 border-indigo-800 hover:brightness-110">
+              ✨ Split &amp; Rotate Twins!
+            </button>
+            <div class="flex-1">
+              <div class="flex items-center justify-between mb-1">
+                <label for="split-slider" class="text-xs sm:text-sm font-bold text-slate-600">
+                  Drag to peek step-by-step:
+                </label>
+                <span id="split-pct" class="text-xs font-bold text-indigo-600">0%</span>
+              </div>
+              <input id="split-slider" type="range" min="0" max="100" value="0" step="1"
+                     class="fun-slider teal-slider w-full bg-gradient-to-r from-slate-200 to-teal-300" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Readout Cards (Proving Similarity via Ratios!) -->
+        <div class="mb-2 flex items-center justify-between flex-wrap gap-2">
+          <h3 class="text-lg sm:text-xl font-bold text-slate-800">
+            🔍 Live Twin Checker: Compare the Ratios!
+          </h3>
+          <span class="text-xs sm:text-sm font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+            ✅ All 3 ratios match every time!
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="ratio-cards">
+          <!-- Big Triangle Card -->
+          <div class="rounded-2xl border-2 border-indigo-200 bg-indigo-50/50 p-4">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="font-display font-bold text-indigo-700 text-lg">Big △ABD</h4>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-indigo-600 text-white">Original</span>
+            </div>
+            <div class="text-xs text-slate-600 font-semibold mb-3" id="big-sides"></div>
+            <div class="space-y-1.5 text-sm font-bold">
+              <div class="flex justify-between bg-white px-3 py-1.5 rounded-xl border border-indigo-100">
+                <span class="text-slate-500">Short ÷ Long</span>
+                <span class="text-indigo-700" id="big-r1">-</span>
+              </div>
+              <div class="flex justify-between bg-white px-3 py-1.5 rounded-xl border border-indigo-100">
+                <span class="text-slate-500">Short ÷ Hyp</span>
+                <span class="text-indigo-700" id="big-r2">-</span>
+              </div>
+              <div class="flex justify-between bg-white px-3 py-1.5 rounded-xl border border-indigo-100">
+                <span class="text-slate-500">Long ÷ Hyp</span>
+                <span class="text-indigo-700" id="big-r3">-</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Medium Triangle Card -->
+          <div class="rounded-2xl border-2 border-teal-200 bg-teal-50/50 p-4">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="font-display font-bold text-teal-700 text-lg">Medium △CBA</h4>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-teal-600 text-white">Right Piece</span>
+            </div>
+            <div class="text-xs text-slate-600 font-semibold mb-3" id="med-sides"></div>
+            <div class="space-y-1.5 text-sm font-bold">
+              <div class="flex justify-between bg-white px-3 py-1.5 rounded-xl border border-teal-100">
+                <span class="text-slate-500">Short ÷ Long</span>
+                <span class="text-teal-700" id="med-r1">-</span>
+              </div>
+              <div class="flex justify-between bg-white px-3 py-1.5 rounded-xl border border-teal-100">
+                <span class="text-slate-500">Short ÷ Hyp</span>
+                <span class="text-teal-700" id="med-r2">-</span>
+              </div>
+              <div class="flex justify-between bg-white px-3 py-1.5 rounded-xl border border-teal-100">
+                <span class="text-slate-500">Long ÷ Hyp</span>
+                <span class="text-teal-700" id="med-r3">-</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Small Triangle Card -->
+          <div class="rounded-2xl border-2 border-amber-200 bg-amber-50/50 p-4">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="font-display font-bold text-amber-700 text-lg">Small △CAD</h4>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white">Left Piece</span>
+            </div>
+            <div class="text-xs text-slate-600 font-semibold mb-3" id="small-sides"></div>
+            <div class="space-y-1.5 text-sm font-bold">
+              <div class="flex justify-between bg-white px-3 py-1.5 rounded-xl border border-amber-100">
+                <span class="text-slate-500">Short ÷ Long</span>
+                <span class="text-amber-700" id="small-r1">-</span>
+              </div>
+              <div class="flex justify-between bg-white px-3 py-1.5 rounded-xl border border-amber-100">
+                <span class="text-slate-500">Short ÷ Hyp</span>
+                <span class="text-amber-700" id="small-r2">-</span>
+              </div>
+              <div class="flex justify-between bg-white px-3 py-1.5 rounded-xl border border-amber-100">
+                <span class="text-slate-500">Long ÷ Hyp</span>
+                <span class="text-amber-700" id="small-r3">-</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 2: WHY IT WORKS (VISUAL PROOF)
+         ================================================================ -->
+    <section id="tab-proof" class="tab-panel">
+      <div class="bg-white rounded-3xl border-2 border-teal-100 p-5 sm:p-6 card-shadow">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-800">
+              💡 Why Are All 3 Triangles Similar?
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base">
+              Click each step below to unlock the <strong>AA (Angle-Angle) Similarity</strong> secret!
+            </p>
+          </div>
+          <div class="px-4 py-2 rounded-2xl bg-indigo-50 border border-indigo-200 font-display font-bold text-indigo-700 text-sm sm:text-base">
+            △ADB ~ △CDA ~ △CAB
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Step Cards -->
+          <div class="lg:col-span-6 space-y-3" id="proof-steps-list">
+            <!-- JS generates interactive step buttons -->
+          </div>
+
+          <!-- Visual Proof Diagram -->
+          <div class="lg:col-span-6">
+            <div class="rounded-3xl bg-slate-50 border-2 border-teal-200 p-4 flex flex-col items-center">
+              <svg id="proof-svg" viewBox="0 0 460 280" class="w-full h-auto block"></svg>
+              <div id="proof-caption" class="mt-4 w-full bg-white rounded-2xl p-4 border border-slate-200 text-sm sm:text-base font-semibold text-slate-700 shadow-sm">
+                <!-- Dynamic step caption -->
+              </div>
+              <div class="flex items-center justify-between w-full mt-4 gap-3">
+                <button id="proof-prev" class="btn-bouncy px-4 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-300">
+                  ← Previous
+                </button>
+                <span id="proof-counter" class="text-xs font-bold text-slate-500">Step 1 of 5</span>
+                <button id="proof-next" class="btn-bouncy px-4 py-2 rounded-xl bg-teal-600 text-white font-bold text-sm hover:bg-teal-700 shadow">
+                  Next Step →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 3: RATIO MACHINE (GEOMETRIC MEAN EXPLORER)
+         ================================================================ -->
+    <section id="tab-ratio" class="tab-panel">
+      <div class="bg-white rounded-3xl border-2 border-amber-100 p-5 sm:p-6 card-shadow">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-800">
+              ⚙️ The Altitude Ratio Machine
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base">
+              Because the small and medium triangles are similar, their matching sides make a magic shortcut: <strong>Altitude Rule!</strong>
+            </p>
+          </div>
+          <!-- Preset Buttons -->
+          <div class="flex flex-wrap gap-2">
+            <button data-seg="4,9" class="preset-btn btn-bouncy px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 border border-amber-300 font-bold text-xs sm:text-sm hover:bg-amber-200">
+              4 &amp; 9 → x = 6!
+            </button>
+            <button data-seg="4,16" class="preset-btn btn-bouncy px-3 py-1.5 rounded-xl bg-teal-100 text-teal-800 border border-teal-300 font-bold text-xs sm:text-sm hover:bg-teal-200">
+              4 &amp; 16 → x = 8!
+            </button>
+            <button data-seg="3,12" class="preset-btn btn-bouncy px-3 py-1.5 rounded-xl bg-indigo-100 text-indigo-800 border border-indigo-300 font-bold text-xs sm:text-sm hover:bg-indigo-200">
+              3 &amp; 12 → x = 6!
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Ratio SVG -->
+          <div class="lg:col-span-7">
+            <div class="rounded-3xl bg-gradient-to-b from-amber-50/40 to-white border-2 border-dashed border-amber-200 p-4">
+              <svg id="ratio-svg" viewBox="0 0 540 280" class="w-full h-auto block"></svg>
+            </div>
+          </div>
+
+          <!-- Controls & Live Formula -->
+          <div class="lg:col-span-5 space-y-5">
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-4">
+              <div>
+                <div class="flex justify-between font-bold text-sm mb-1">
+                  <label for="seg-left" class="text-amber-700">Left Segment (DC):</label>
+                  <span id="seg-left-val" class="px-2 py-0.5 rounded-full bg-amber-500 text-white">4</span>
+                </div>
+                <input id="seg-left" type="range" min="1" max="20" value="4" class="fun-slider amber-slider w-full bg-amber-200" />
+              </div>
+
+              <div>
+                <div class="flex justify-between font-bold text-sm mb-1">
+                  <label for="seg-right" class="text-teal-700">Right Segment (CB):</label>
+                  <span id="seg-right-val" class="px-2 py-0.5 rounded-full bg-teal-600 text-white">9</span>
+                </div>
+                <input id="seg-right" type="range" min="1" max="30" value="9" class="fun-slider teal-slider w-full bg-teal-200" />
+              </div>
+            </div>
+
+            <!-- Live Geometric Mean Equation Card -->
+            <div class="rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white p-5 shadow-lg">
+              <div class="text-xs uppercase tracking-wider font-bold text-indigo-200 mb-1">
+                The Geometric Mean Formula
+              </div>
+              <div class="font-display text-2xl sm:text-3xl font-bold mb-2" id="gm-formula">
+                x² = 4 × 9 = 36
+              </div>
+              <div class="flex items-center justify-between bg-white/15 rounded-xl px-4 py-3 backdrop-blur-sm">
+                <span class="font-bold text-sm sm:text-base">Altitude (x) =</span>
+                <span class="font-display text-2xl font-bold text-amber-300" id="gm-result">6</span>
+              </div>
+              <p class="mt-3 text-xs sm:text-sm text-indigo-100 font-semibold" id="gm-proportion">
+                Proportion check: 4 / 6 = 6 / 9 (both equal 0.67!)
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 4: MINI QUIZ CHALLENGE
+         ================================================================ -->
+    <section id="tab-quiz" class="tab-panel">
+      <div class="bg-white rounded-3xl border-2 border-rose-100 p-5 sm:p-6 card-shadow">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-800">
+              🏆 Mini Quiz Challenge
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base">
+              Answer 5 fun questions to earn your <strong>Triangle Twins Master</strong> badge!
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-4 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 font-bold text-sm" id="quiz-progress">
+              Question 1 / 5
+            </span>
+            <span class="px-4 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 font-bold text-sm" id="quiz-score">
+              Score: 0
+            </span>
+          </div>
+        </div>
+
+        <div id="quiz-container" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Question SVG -->
+          <div class="lg:col-span-5">
+            <div class="rounded-3xl bg-slate-50 border-2 border-slate-200 p-4 flex items-center justify-center min-h-[240px]">
+              <svg id="quiz-svg" viewBox="0 0 360 220" class="w-full h-auto block"></svg>
+            </div>
+          </div>
+
+          <!-- Question & Choices -->
+          <div class="lg:col-span-7">
+            <h3 id="quiz-question" class="font-display text-xl sm:text-2xl font-bold text-slate-800 mb-4"></h3>
+            <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4"></div>
+            <div id="quiz-feedback" class="hidden rounded-2xl p-4 text-sm sm:text-base font-bold border-2 mb-4"></div>
+            <button id="quiz-next-btn" class="hidden btn-bouncy px-6 py-3 rounded-2xl bg-indigo-600 text-white font-display font-bold text-base hover:bg-indigo-700 shadow-md">
+              Next Question →
+            </button>
+          </div>
+        </div>
+
+        <!-- Quiz Complete Summary (hidden until finished) -->
+        <div id="quiz-complete" class="hidden text-center py-8 px-4">
+          <div class="text-6xl mb-3">🎉</div>
+          <h3 class="font-display text-3xl font-bold text-slate-800 mb-2">
+            Awesome Job, Triangle Master!
+          </h3>
+          <p class="text-slate-600 text-lg font-semibold mb-6">
+            You scored <span id="final-score" class="text-indigo-600 font-bold">5 / 5</span> on the Triangle Twins Challenge!
+          </p>
+          <button id="quiz-restart-btn" class="btn-bouncy px-6 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-teal-500 text-white font-display font-bold text-lg shadow-lg">
+            🔄 Play Again
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="text-center text-xs sm:text-sm text-slate-400 font-semibold pb-6 px-4">
+    Inspired by CK-12 Basic Geometry Concepts 8.4 (Inscribed Similar Triangles) • Made for curious math explorers!
+  </footer>
+
+  <!-- ================================================================
+       JAVASCRIPT LOGIC
+       ================================================================ -->
+  <script>
+    // ------------------------------------------------------------------
+    // 1. TAB NAVIGATION
+    // ------------------------------------------------------------------
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        tabBtns.forEach(b => {
+          b.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-700', 'shadow-md');
+          b.classList.add('bg-white', 'text-slate-700', 'border-slate-200');
+        });
+        btn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-700', 'shadow-md');
+        btn.classList.remove('bg-white', 'text-slate-700', 'border-slate-200');
+
+        tabPanels.forEach(p => p.classList.remove('active'));
+        document.getElementById(`tab-${target}`).classList.add('active');
+      });
+    });
+
+    // Helper: create SVG element cleanly
+    function svgEl(tag, attrs = {}) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, v);
+      }
+      return el;
+    }
+
+    // Linear interpolation helper
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const smoothstep = t => t * t * (3 - 2 * t);
+
+    // ------------------------------------------------------------------
+    // 2. EXPLORE & SPLIT! INTERACTIVE LAB
+    // ------------------------------------------------------------------
+    const exploreSvg = document.getElementById('explore-svg');
+    const angleSlider = document.getElementById('angle-slider');
+    const splitSlider = document.getElementById('split-slider');
+    const toggleSplitBtn = document.getElementById('toggle-split-btn');
+    const splitPct = document.getElementById('split-pct');
+
+    let currentAngleD = 56; // degrees (25 to 65)
+    let splitProgress = 0;  // 0 (combined) to 1 (separated & rotated side-by-side)
+    let animFrameId = null;
+
+    function getTriangleGeometry(angleDeg) {
+      // Scale factor for clean visual lengths (hypotenuse DB = 10 units conceptually)
+      const hypUnits = 10;
+      const rad = (angleDeg * Math.PI) / 180;
+      const shortAD = hypUnits * Math.cos(rad); // AD
+      const longAB = hypUnits * Math.sin(rad);  // AB
+      const dc = shortAD * Math.cos(rad);       // DC (short leg of small)
+      const cb = longAB * Math.sin(rad);        // CB (long leg of medium)
+      const altAC = shortAD * Math.sin(rad);    // AC (altitude)
+
+      // Wait: if angleD > 45, cos(rad) < sin(rad), so AD < AB (AD is short leg, AB is long leg).
+      // If angleD < 45, AD > AB (we still consistently label the legs by which angle they touch).
+      return {
+        angleD: angleDeg,
+        angleB: 90 - angleDeg,
+        hyp: hypUnits,
+        AD: shortAD,
+        AB: longAB,
+        DC: dc,
+        CB: cb,
+        AC: altAC
+      };
+    }
+
+    function updateReadoutCards(g) {
+      document.getElementById('angle-d-badge').textContent = `${g.angleD}°`;
+      document.getElementById('legend-angle-d').textContent = g.angleD;
+      document.getElementById('legend-angle-b').textContent = g.angleB;
+
+      const fmt = n => n.toFixed(2);
+      const bigShort = Math.min(g.AD, g.AB), bigLong = Math.max(g.AD, g.AB);
+      const medShort = Math.min(g.AC, g.CB), medLong = Math.max(g.AC, g.CB);
+      const smShort  = Math.min(g.DC, g.AC), smLong  = Math.max(g.DC, g.AC);
+
+      document.getElementById('big-sides').textContent =
+        `Legs: ${bigShort.toFixed(1)} & ${bigLong.toFixed(1)} | Hyp: ${g.hyp.toFixed(1)}`;
+      document.getElementById('med-sides').textContent =
+        `Legs: ${medShort.toFixed(1)} & ${medLong.toFixed(1)} | Hyp: ${g.AB.toFixed(1)}`;
+      document.getElementById('small-sides').textContent =
+        `Legs: ${smShort.toFixed(1)} & ${smLong.toFixed(1)} | Hyp: ${g.AD.toFixed(1)}`;
+
+      document.getElementById('big-r1').textContent = fmt(bigShort / bigLong);
+      document.getElementById('big-r2').textContent = fmt(bigShort / g.hyp);
+      document.getElementById('big-r3').textContent = fmt(bigLong / g.hyp);
+
+      document.getElementById('med-r1').textContent = fmt(medShort / medLong);
+      document.getElementById('med-r2').textContent = fmt(medShort / g.AB);
+      document.getElementById('med-r3').textContent = fmt(medLong / g.AB);
+
+      document.getElementById('small-r1').textContent = fmt(smShort / smLong);
+      document.getElementById('small-r2').textContent = fmt(smShort / g.AD);
+      document.getElementById('small-r3').textContent = fmt(smLong / g.AD);
+    }
+
+    // Draws an angle arc inside a vertex p0 toward p1 and p2
+    function makeArcPath(p0, p1, p2, r) {
+      const v1 = { x: p1.x - p0.x, y: p1.y - p0.y };
+      const v2 = { x: p2.x - p0.x, y: p2.y - p0.y };
+      const d1 = Math.hypot(v1.x, v1.y) || 1;
+      const d2 = Math.hypot(v2.x, v2.y) || 1;
+      const s = { x: p0.x + (v1.x / d1) * r, y: p0.y + (v1.y / d1) * r };
+      const e = { x: p0.x + (v2.x / d2) * r, y: p0.y + (v2.y / d2) * r };
+      const cross = v1.x * v2.y - v1.y * v2.x;
+      const sweep = cross > 0 ? 1 : 0;
+      return `M ${s.x.toFixed(1)} ${s.y.toFixed(1)} A ${r} ${r} 0 0 ${sweep} ${e.x.toFixed(1)} ${e.y.toFixed(1)}`;
+    }
+
+    // Draws a right-angle square inside vertex p0 along directions to p1 and p2
+    function makeRightAngleSquare(p0, p1, p2, size = 14) {
+      const v1 = { x: p1.x - p0.x, y: p1.y - p0.y };
+      const v2 = { x: p2.x - p0.x, y: p2.y - p0.y };
+      const d1 = Math.hypot(v1.x, v1.y) || 1;
+      const d2 = Math.hypot(v2.x, v2.y) || 1;
+      const u1 = { x: (v1.x / d1) * size, y: (v1.y / d1) * size };
+      const u2 = { x: (v2.x / d2) * size, y: (v2.y / d2) * size };
+      return `${p0.x + u1.x},${p0.y + u1.y} ${p0.x + u1.x + u2.x},${p0.y + u1.y + u2.y} ${p0.x + u2.x},${p0.y + u2.y}`;
+    }
+
+    function renderExploreSVG() {
+      const g = getTriangleGeometry(currentAngleD);
+      updateReadoutCards(g);
+      const t = smoothstep(splitProgress);
+
+      // Base combined geometry (hypotenuse DB lies flat on y=310, width = 460)
+      const scaleCombined = 46;
+      const cx0 = 230;
+      const baseY = 305;
+      const D0 = { x: cx0, y: baseY };
+      const B0 = { x: cx0 + g.hyp * scaleCombined, y: baseY };
+      const C0 = { x: cx0 + g.DC * scaleCombined, y: baseY };
+      const A0 = { x: cx0 + g.DC * scaleCombined, y: baseY - g.AC * scaleCombined };
+
+      // Target separated side-by-side standard orientation:
+      // Right angle at bottom-left, AD-matching angle (∠D, coral) on TOP, ∠B (teal) on RIGHT.
+      // That means vertical leg is the ∠D-side (short leg when ∠D > 45), horizontal leg is the ∠B-side.
+      const scaleSep = 26;
+      const sepY = 315;
+
+      // 1) Big △ABD target (left slot)
+      const bigX = 70;
+      const big_A = { x: bigX, y: sepY };
+      const big_D = { x: bigX, y: sepY - g.AD * scaleSep };
+      const big_B = { x: bigX + g.AB * scaleSep, y: sepY };
+
+      // 2) Medium △CBA target (middle slot)
+      const medX = 415;
+      const med_C = { x: medX, y: sepY };
+      const med_A = { x: medX, y: sepY - g.AC * scaleSep };
+      const med_B = { x: medX + g.CB * scaleSep, y: sepY };
+
+      // 3) Small △CAD target (right slot)
+      const smX = 710;
+      const sm_C = { x: smX, y: sepY };
+      const sm_D = { x: smX, y: sepY - g.DC * scaleSep };
+      const sm_A = { x: smX + g.AC * scaleSep, y: sepY };
+
+      // Interpolate vertices!
+      const interp = (p0, p1) => ({ x: lerp(p0.x, p1.x, t), y: lerp(p0.y, p1.y, t) });
+
+      const Big = {
+        vRight: interp(A0, big_A),
+        vCoral: interp(D0, big_D),
+        vTeal:  interp(B0, big_B),
+        labels: ['A', 'D', 'B'],
+        title: 'Big △ABD',
+        color: '#4F46E5',
+        fill: '#EEF2FF'
+      };
+
+      const Med = {
+        vRight: interp(C0, med_C),
+        vCoral: interp(A0, med_A),
+        vTeal:  interp(B0, med_B),
+        labels: ['C', 'A', 'B'],
+        title: 'Medium △CBA',
+        color: '#0D9488',
+        fill: '#CCFBF1'
+      };
+
+      const Small = {
+        vRight: interp(C0, sm_C),
+        vCoral: interp(D0, sm_D),
+        vTeal:  interp(A0, sm_A),
+        labels: ['C', 'D', 'A'],
+        title: 'Small △CAD',
+        color: '#D97706',
+        fill: '#FEF3C7'
+      };
+
+      exploreSvg.innerHTML = '';
+
+      // Subtle guide banner inside SVG
+      const guideText = svgEl('text', {
+        x: 460, y: 34, 'text-anchor': 'middle',
+        fill: '#475569', 'font-size': '15', 'font-weight': '700',
+        'font-family': 'Fredoka, sans-serif'
+      });
+      guideText.textContent = t < 0.1
+        ? 'Combined View: Altitude AC splits △ABD into 2 smaller right triangles!'
+        : t > 0.9
+          ? 'Twins Lined Up! Same angles, same shape — just different sizes! (AA Similarity)'
+          : 'Splitting and rotating to match corners...';
+      exploreSvg.appendChild(guideText);
+
+      // Draw triangles (Big behind when combined, all side-by-side when split)
+      const list = [Big, Med, Small];
+      list.forEach(tri => {
+        const grp = svgEl('g');
+
+        // Polygon
+        grp.appendChild(svgEl('polygon', {
+          points: `${tri.vRight.x},${tri.vRight.y} ${tri.vCoral.x},${tri.vCoral.y} ${tri.vTeal.x},${tri.vTeal.y}`,
+          fill: tri.fill,
+          'fill-opacity': tri === Big ? 0.55 : 0.85,
+          stroke: tri.color,
+          'stroke-width': 3.5,
+          'stroke-linejoin': 'round'
+        }));
+
+        // Right angle square (Purple)
+        grp.appendChild(svgEl('polyline', {
+          points: makeRightAngleSquare(tri.vRight, tri.vCoral, tri.vTeal, 14),
+          fill: 'none',
+          stroke: '#8B5CF6',
+          'stroke-width': 2.8
+        }));
+
+        // Coral angle arc (∠D matching)
+        grp.appendChild(svgEl('path', {
+          d: makeArcPath(tri.vCoral, tri.vRight, tri.vTeal, 22),
+          fill: 'none',
+          stroke: '#F43F5E',
+          'stroke-width': 3.5,
+          'stroke-linecap': 'round'
+        }));
+
+        // Teal angle arc (∠B matching)
+        grp.appendChild(svgEl('path', {
+          d: makeArcPath(tri.vTeal, tri.vRight, tri.vCoral, 22),
+          fill: 'none',
+          stroke: '#06B6D4',
+          'stroke-width': 3.5,
+          'stroke-linecap': 'round'
+        }));
+
+        // Vertex labels
+        const addLbl = (pt, txt, dx, dy, color) => {
+          const tx = svgEl('text', {
+            x: pt.x + dx, y: pt.y + dy,
+            'text-anchor': 'middle', 'dominant-baseline': 'central',
+            fill: color, 'font-size': '15', 'font-weight': '800',
+            'font-family': 'Fredoka, sans-serif'
+          });
+          tx.textContent = txt;
+          grp.appendChild(tx);
+        };
+
+        if (t > 0.15 || tri === Big) {
+          addLbl(tri.vRight, tri.labels[0], t > 0.5 ? -14 : 0, t > 0.5 ? 14 : -18, '#6D28D9');
+          addLbl(tri.vCoral, tri.labels[1], t > 0.5 ? -14 : -16, t > 0.5 ? -12 : 12, '#BE123C');
+          addLbl(tri.vTeal,  tri.labels[2], t > 0.5 ? 16 : 16, 12, '#0E7490');
+        }
+
+        // Caption underneath when split
+        if (t > 0.45) {
+          const cap = svgEl('text', {
+            x: (tri.vRight.x + tri.vTeal.x) / 2,
+            y: 355,
+            'text-anchor': 'middle',
+            fill: tri.color,
+            opacity: Math.min(1, (t - 0.45) * 2.2),
+            'font-size': '16',
+            'font-weight': '700',
+            'font-family': 'Fredoka, sans-serif'
+          });
+          cap.textContent = tri.title;
+          grp.appendChild(cap);
+        }
+
+        exploreSvg.appendChild(grp);
+      });
+
+      // When combined, draw bold dashed altitude AC label C
+      if (t < 0.25) {
+        const cLabel = svgEl('text', {
+          x: C0.x, y: C0.y + 22,
+          'text-anchor': 'middle', fill: '#6D28D9',
+          opacity: 1 - t * 4,
+          'font-size': '15', 'font-weight': '800',
+          'font-family': 'Fredoka, sans-serif'
+        });
+        cLabel.textContent = 'C (Altitude Foot)';
+        exploreSvg.appendChild(cLabel);
+      }
+    }
+
+    angleSlider.addEventListener('input', e => {
+      currentAngleD = Number(e.target.value);
+      renderExploreSVG();
+    });
+
+    splitSlider.addEventListener('input', e => {
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      splitProgress = Number(e.target.value) / 100;
+      splitPct.textContent = `${e.target.value}%`;
+      toggleSplitBtn.textContent = splitProgress > 0.5 ? '🔁 Recombine Triangle' : '✨ Split & Rotate Twins!';
+      renderExploreSVG();
+    });
+
+    toggleSplitBtn.addEventListener('click', () => {
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      const target = splitProgress < 0.5 ? 1 : 0;
+      const start = splitProgress;
+      const duration = 900;
+      const startTime = performance.now();
+
+      function tick(now) {
+        const elapsed = now - startTime;
+        const p = Math.min(1, elapsed / duration);
+        splitProgress = lerp(start, target, p);
+        const pct = Math.round(splitProgress * 100);
+        splitSlider.value = pct;
+        splitPct.textContent = `${pct}%`;
+        renderExploreSVG();
+        if (p < 1) {
+          animFrameId = requestAnimationFrame(tick);
+        } else {
+          toggleSplitBtn.textContent = target === 1 ? '🔁 Recombine Triangle' : '✨ Split & Rotate Twins!';
+        }
+      }
+      animFrameId = requestAnimationFrame(tick);
+    });
+
+    // ------------------------------------------------------------------
+    // 3. WHY IT WORKS (VISUAL PROOF STEPS)
+    // ------------------------------------------------------------------
+    const proofSteps = [
+      {
+        title: '1. Start with one big right triangle',
+        badge: '△ABD',
+        color: 'indigo',
+        caption: 'We start with big right triangle △ABD where angle A (at the top) is a perfect 90° right angle.'
+      },
+      {
+        title: '2. Drop the altitude AC straight down',
+        badge: '90° Corners',
+        color: 'purple',
+        caption: 'Drawing altitude AC perpendicular to hypotenuse DB creates TWO brand-new 90° corners at point C!'
+      },
+      {
+        title: '3. Small triangle shares ∠D with the Big one',
+        badge: 'AA Similarity!',
+        color: 'amber',
+        caption: 'Small △CAD has a 90° angle AND shares coral ∠D with big △ABD. Two matching angles = SIMILAR!'
+      },
+      {
+        title: '4. Medium triangle shares ∠B with the Big one',
+        badge: 'AA Similarity!',
+        color: 'teal',
+        caption: 'Medium △CBA has a 90° angle AND shares teal ∠B with big △ABD. Two matching angles = SIMILAR!'
+      },
+      {
+        title: '5. All 3 are Triangle Twins!',
+        badge: '△ADB ~ △CDA ~ △CAB',
+        color: 'rose',
+        caption: 'If both smaller triangles are similar to the big triangle, they are ALL similar to each other!'
+      }
+    ];
+
+    let activeProofStep = 0;
+    const proofListEl = document.getElementById('proof-steps-list');
+    const proofSvg = document.getElementById('proof-svg');
+    const proofCaption = document.getElementById('proof-caption');
+    const proofCounter = document.getElementById('proof-counter');
+
+    function renderProof() {
+      proofListEl.innerHTML = '';
+      proofSteps.forEach((step, idx) => {
+        const isActive = idx === activeProofStep;
+        const btn = document.createElement('button');
+        btn.className = `w-full text-left p-3.5 rounded-2xl border-2 transition flex items-center justify-between gap-3 ${
+          isActive
+            ? 'bg-indigo-50 border-indigo-500 shadow-sm'
+            : 'bg-white border-slate-200 hover:border-indigo-200'
+        }`;
+        btn.innerHTML = `
+          <span class="font-display font-bold text-sm sm:text-base ${isActive ? 'text-indigo-800' : 'text-slate-700'}">${step.title}</span>
+          <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-full ${isActive ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}">${step.badge}</span>
+        `;
+        btn.addEventListener('click', () => {
+          activeProofStep = idx;
+          renderProof();
+        });
+        proofListEl.appendChild(btn);
+      });
+
+      proofCaption.textContent = proofSteps[activeProofStep].caption;
+      proofCounter.textContent = `Step ${activeProofStep + 1} of 5`;
+
+      // Render Proof SVG
+      const D = { x: 40, y: 220 }, B = { x: 420, y: 220 }, C = { x: 165, y: 220 }, A = { x: 165, y: 55 };
+      proofSvg.innerHTML = '';
+
+      // Highlight polygon based on step
+      if (activeProofStep === 2 || activeProofStep === 4) {
+        proofSvg.appendChild(svgEl('polygon', {
+          points: `${D.x},${D.y} ${A.x},${A.y} ${C.x},${C.y}`,
+          fill: '#FEF3C7', 'fill-opacity': '0.9'
+        }));
+      }
+      if (activeProofStep === 3 || activeProofStep === 4) {
+        proofSvg.appendChild(svgEl('polygon', {
+          points: `${C.x},${C.y} ${A.x},${A.y} ${B.x},${B.y}`,
+          fill: '#CCFBF1', 'fill-opacity': '0.9'
+        }));
+      }
+
+      // Main triangle outline
+      proofSvg.appendChild(svgEl('polygon', {
+        points: `${D.x},${D.y} ${A.x},${A.y} ${B.x},${B.y}`,
+        fill: activeProofStep <= 1 ? '#EEF2FF' : 'none',
+        stroke: '#4F46E5', 'stroke-width': 3.5, 'stroke-linejoin': 'round'
+      }));
+
+      // Right angle at A
+      proofSvg.appendChild(svgEl('polyline', {
+        points: makeRightAngleSquare(A, D, B, 14),
+        fill: 'none', stroke: '#8B5CF6', 'stroke-width': 3
+      }));
+
+      // Altitude AC (step >= 1)
+      if (activeProofStep >= 1) {
+        proofSvg.appendChild(svgEl('line', {
+          x1: A.x, y1: A.y, x2: C.x, y2: C.y,
+          stroke: '#8B5CF6', 'stroke-width': 3.5, 'stroke-dasharray': activeProofStep === 1 ? '6,4' : 'none'
+        }));
+        proofSvg.appendChild(svgEl('polyline', {
+          points: makeRightAngleSquare(C, D, A, 13),
+          fill: 'none', stroke: '#8B5CF6', 'stroke-width': 2.5
+        }));
+        proofSvg.appendChild(svgEl('polyline', {
+          points: makeRightAngleSquare(C, A, B, 13),
+          fill: 'none', stroke: '#8B5CF6', 'stroke-width': 2.5
+        }));
+      }
+
+      // Highlight ∠D coral
+      if (activeProofStep === 2 || activeProofStep === 4) {
+        proofSvg.appendChild(svgEl('path', {
+          d: makeArcPath(D, C, A, 30), fill: 'none', stroke: '#F43F5E', 'stroke-width': 5
+        }));
+      }
+      // Highlight ∠B teal
+      if (activeProofStep === 3 || activeProofStep === 4) {
+        proofSvg.appendChild(svgEl('path', {
+          d: makeArcPath(B, C, A, 34), fill: 'none', stroke: '#06B6D4', 'stroke-width': 5
+        }));
+      }
+
+      // Labels
+      const lbl = (pt, txt, dx, dy, color = '#1E293B') => {
+        const t = svgEl('text', {
+          x: pt.x + dx, y: pt.y + dy, 'text-anchor': 'middle',
+          fill: color, 'font-size': '16', 'font-weight': '800', 'font-family': 'Fredoka, sans-serif'
+        });
+        t.textContent = txt;
+        proofSvg.appendChild(t);
+      };
+      lbl(D, 'D', -16, 10, '#BE123C');
+      lbl(B, 'B', 16, 10, '#0E7490');
+      lbl(A, 'A (90°)', 0, -16, '#4F46E5');
+      if (activeProofStep >= 1) lbl(C, 'C', 0, 22, '#6D28D9');
+    }
+
+    document.getElementById('proof-prev').addEventListener('click', () => {
+      activeProofStep = (activeProofStep + proofSteps.length - 1) % proofSteps.length;
+      renderProof();
+    });
+    document.getElementById('proof-next').addEventListener('click', () => {
+      activeProofStep = (activeProofStep + 1) % proofSteps.length;
+      renderProof();
+    });
+
+    // ------------------------------------------------------------------
+    // 4. RATIO MACHINE (GEOMETRIC MEAN EXPLORER)
+    // ------------------------------------------------------------------
+    const segLeftSlider = document.getElementById('seg-left');
+    const segRightSlider = document.getElementById('seg-right');
+    const ratioSvg = document.getElementById('ratio-svg');
+
+    function renderRatioMachine() {
+      const left = Number(segLeftSlider.value);
+      const right = Number(segRightSlider.value);
+      const prod = left * right;
+      const alt = Math.sqrt(prod);
+      const isClean = Number.isInteger(alt);
+
+      document.getElementById('seg-left-val').textContent = left;
+      document.getElementById('seg-right-val').textContent = right;
+      document.getElementById('gm-formula').textContent = `x² = ${left} × ${right} = ${prod}`;
+      document.getElementById('gm-result').textContent = isClean ? `${alt} (exact!)` : `≈ ${alt.toFixed(2)} (√${prod})`;
+      document.getElementById('gm-proportion').textContent =
+        `Proportion check: ${left} / ${alt.toFixed(2)} = ${alt.toFixed(2)} / ${right} (both ≈ ${(left / alt).toFixed(2)}!)`;
+
+      // Scale triangle nicely into 540x280 box
+      const total = left + right;
+      const wMax = 440;
+      const startX = 50;
+      const baseY = 225;
+      const footX = startX + (left / total) * wMax;
+      const endX = startX + wMax;
+      const rawHeight = (alt / total) * wMax;
+      const topY = Math.max(40, baseY - Math.min(rawHeight, 175));
+
+      ratioSvg.innerHTML = '';
+
+      // Small left fill
+      ratioSvg.appendChild(svgEl('polygon', {
+        points: `${startX},${baseY} ${footX},${topY} ${footX},${baseY}`,
+        fill: '#FEF3C7', 'fill-opacity': '0.9'
+      }));
+      // Medium right fill
+      ratioSvg.appendChild(svgEl('polygon', {
+        points: `${footX},${baseY} ${footX},${topY} ${endX},${baseY}`,
+        fill: '#CCFBF1', 'fill-opacity': '0.9'
+      }));
+      // Outer outline
+      ratioSvg.appendChild(svgEl('polygon', {
+        points: `${startX},${baseY} ${footX},${topY} ${endX},${baseY}`,
+        fill: 'none', stroke: '#4F46E5', 'stroke-width': 3.5, 'stroke-linejoin': 'round'
+      }));
+      // Altitude line x
+      ratioSvg.appendChild(svgEl('line', {
+        x1: footX, y1: topY, x2: footX, y2: baseY,
+        stroke: '#7C3AED', 'stroke-width': 4
+      }));
+      // Right angle square
+      ratioSvg.appendChild(svgEl('polyline', {
+        points: `${footX},${baseY - 12} ${footX + 12},${baseY - 12} ${footX + 12},${baseY}`,
+        fill: 'none', stroke: '#7C3AED', 'stroke-width': 2.5
+      }));
+
+      // Segment labels
+      const addText = (x, y, txt, color, size = 15) => {
+        const el = svgEl('text', {
+          x, y, 'text-anchor': 'middle', fill: color,
+          'font-size': size, 'font-weight': '800', 'font-family': 'Fredoka, sans-serif'
+        });
+        el.textContent = txt;
+        ratioSvg.appendChild(el);
+      };
+
+      addText((startX + footX) / 2, baseY + 24, `DC = ${left}`, '#D97706');
+      addText((footX + endX) / 2, baseY + 24, `CB = ${right}`, '#0D9488');
+      addText(footX + 38, (topY + baseY) / 2, `x = ${isClean ? alt : alt.toFixed(1)}`, '#6D28D9', 16);
+      addText(footX, topY - 12, 'A (90°)', '#4F46E5', 14);
+    }
+
+    segLeftSlider.addEventListener('input', renderRatioMachine);
+    segRightSlider.addEventListener('input', renderRatioMachine);
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [l, r] = btn.dataset.seg.split(',').map(Number);
+        segLeftSlider.value = l;
+        segRightSlider.value = r;
+        renderRatioMachine();
+      });
+    });
+
+    // ------------------------------------------------------------------
+    // 5. MINI QUIZ CHALLENGE + CONFETTI
+    // ------------------------------------------------------------------
+    const quizQuestions = [
+      {
+        q: 'When you draw an altitude from the right angle of a right triangle, how many similar triangles are created in total?',
+        options: ['2 triangles', '3 triangles', '4 triangles', '1 triangle'],
+        correct: 1,
+        explain: 'Yay! You get the BIG original triangle plus the MEDIUM and SMALL triangles inside — 3 similar right triangles in total!',
+        draw: (svg) => {
+          svg.innerHTML = `
+            <polygon points="30,180 130,40 330,180" fill="#EEF2FF" stroke="#4F46E5" stroke-width="3.5"/>
+            <line x1="130" y1="40" x2="130" y2="180" stroke="#8B5CF6" stroke-width="3.5"/>
+            <text x="88" y="145" font-size="18" font-weight="800" fill="#D97706">?</text>
+            <text x="200" y="145" font-size="18" font-weight="800" fill="#0D9488">?</text>
+          `;
+        }
+      },
+      {
+        q: 'Which angle rule proves that all three right triangles are similar to each other?',
+        options: ['AA (Angle-Angle) Similarity', 'Circle Rule', 'Area Addition', 'Perimeter Match'],
+        correct: 0,
+        explain: 'Spot on! Each smaller triangle has a 90° angle and shares an acute angle with the big triangle, so AA Similarity proves they match!',
+        draw: (svg) => {
+          svg.innerHTML = `
+            <polygon points="30,180 130,40 330,180" fill="#CCFBF1" fill-opacity="0.6" stroke="#4F46E5" stroke-width="3"/>
+            <line x1="130" y1="40" x2="130" y2="180" stroke="#8B5CF6" stroke-width="3"/>
+            <path d="M 65 180 A 35 35 0 0 0 51 151" fill="none" stroke="#F43F5E" stroke-width="4"/>
+            <path d="M 290 180 A 40 40 0 0 1 298 158" fill="none" stroke="#06B6D4" stroke-width="4"/>
+          `;
+        }
+      },
+      {
+        q: 'Use the Altitude Rule: if the hypotenuse segments are 4 and 9, what is the altitude x?',
+        options: ['x = 5', 'x = 6', 'x = 13', 'x = 36'],
+        correct: 1,
+        explain: 'You got it! x² = 4 × 9 = 36, and the square root of 36 is 6!',
+        draw: (svg) => {
+          svg.innerHTML = `
+            <polygon points="30,180 130,45 330,180" fill="#FEF3C7" fill-opacity="0.7" stroke="#4F46E5" stroke-width="3"/>
+            <line x1="130" y1="45" x2="130" y2="180" stroke="#7C3AED" stroke-width="4"/>
+            <text x="80" y="205" text-anchor="middle" font-size="16" font-weight="800" fill="#D97706">4</text>
+            <text x="230" y="205" text-anchor="middle" font-size="16" font-weight="800" fill="#0D9488">9</text>
+            <text x="150" y="120" font-size="18" font-weight="800" fill="#6D28D9">x = ?</text>
+          `;
+        }
+      },
+      {
+        q: 'If ∠D in the big triangle is 50°, what is ∠B?',
+        options: ['50°', '90°', '40°', '130°'],
+        correct: 2,
+        explain: 'Awesome math! The two acute angles in a right triangle always add up to 90°, so 90° − 50° = 40°.',
+        draw: (svg) => {
+          svg.innerHTML = `
+            <polygon points="30,180 130,45 330,180" fill="#EEF2FF" stroke="#4F46E5" stroke-width="3"/>
+            <line x1="130" y1="45" x2="130" y2="180" stroke="#8B5CF6" stroke-width="3"/>
+            <text x="68" y="168" font-size="15" font-weight="800" fill="#F43F5E">50°</text>
+            <text x="265" y="168" font-size="15" font-weight="800" fill="#06B6D4">B = ?</text>
+          `;
+        }
+      },
+      {
+        q: 'Which similarity statement matches the vertices in the exact same order?',
+        options: ['△ADB ~ △CDA ~ △CAB', '△ADB ~ △ACD ~ △ABC', '△ABD ~ △ADC ~ △ACB', 'All of them are backwards'],
+        correct: 0,
+        explain: 'Brilliant! Right angle A matches C, coral angle D matches D & A, and teal angle B matches A & B: △ADB ~ △CDA ~ △CAB!',
+        draw: (svg) => {
+          svg.innerHTML = `
+            <polygon points="20,175 20,75 95,175" fill="#EEF2FF" stroke="#4F46E5" stroke-width="3"/>
+            <polygon points="135,175 135,95 195,175" fill="#CCFBF1" stroke="#0D9488" stroke-width="3"/>
+            <polygon points="240,175 240,115 285,175" fill="#FEF3C7" stroke="#D97706" stroke-width="3"/>
+            <text x="180" y="38" text-anchor="middle" font-size="16" font-weight="800" fill="#4F46E5">△ADB ~ △CDA ~ △CAB</text>
+          `;
+        }
+      }
+    ];
+
+    let qIndex = 0;
+    let score = 0;
+    let answered = false;
+
+    const quizSvg = document.getElementById('quiz-svg');
+    const quizQuestion = document.getElementById('quiz-question');
+    const quizOptions = document.getElementById('quiz-options');
+    const quizFeedback = document.getElementById('quiz-feedback');
+    const quizNextBtn = document.getElementById('quiz-next-btn');
+    const quizProgress = document.getElementById('quiz-progress');
+    const quizScore = document.getElementById('quiz-score');
+
+    function renderQuiz() {
+      answered = false;
+      const item = quizQuestions[qIndex];
+      quizProgress.textContent = `Question ${qIndex + 1} / ${quizQuestions.length}`;
+      quizScore.textContent = `Score: ${score}`;
+      quizQuestion.textContent = item.q;
+      item.draw(quizSvg);
+      quizFeedback.classList.add('hidden');
+      quizNextBtn.classList.add('hidden');
+
+      quizOptions.innerHTML = '';
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-bouncy p-3.5 rounded-2xl border-2 border-slate-200 bg-white font-bold text-slate-700 text-sm sm:text-base hover:border-indigo-400 hover:bg-indigo-50 text-left';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => handleAnswer(idx, btn));
+        quizOptions.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(idx, clickedBtn) {
+      if (answered) return;
+      answered = true;
+      const item = quizQuestions[qIndex];
+      const allBtns = quizOptions.querySelectorAll('button');
+      allBtns.forEach(b => b.disabled = true);
+
+      if (idx === item.correct) {
+        score++;
+        quizScore.textContent = `Score: ${score}`;
+        clickedBtn.className = 'p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 font-bold text-emerald-800 text-sm sm:text-base text-left';
+        quizFeedback.className = 'rounded-2xl p-4 text-sm sm:text-base font-bold border-2 border-emerald-300 bg-emerald-50 text-emerald-800 mb-4';
+        quizFeedback.textContent = `✅ ${item.explain}`;
+      } else {
+        clickedBtn.className = 'p-3.5 rounded-2xl border-2 border-rose-500 bg-rose-50 font-bold text-rose-800 text-sm sm:text-base text-left';
+        allBtns[item.correct].className = 'p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 font-bold text-emerald-800 text-sm sm:text-base text-left';
+        quizFeedback.className = 'rounded-2xl p-4 text-sm sm:text-base font-bold border-2 border-rose-300 bg-rose-50 text-rose-800 mb-4';
+        quizFeedback.textContent = `Almost! ${item.explain}`;
+      }
+      quizFeedback.classList.remove('hidden');
+      quizNextBtn.textContent = qIndex === quizQuestions.length - 1 ? 'See My Score! 🎉' : 'Next Question →';
+      quizNextBtn.classList.remove('hidden');
+    }
+
+    quizNextBtn.addEventListener('click', () => {
+      qIndex++;
+      if (qIndex < quizQuestions.length) {
+        renderQuiz();
+      } else {
+        document.getElementById('quiz-container').classList.add('hidden');
+        document.getElementById('quiz-complete').classList.remove('hidden');
+        document.getElementById('final-score').textContent = `${score} / ${quizQuestions.length}`;
+        launchConfetti();
+      }
+    });
+
+    document.getElementById('quiz-restart-btn').addEventListener('click', () => {
+      qIndex = 0;
+      score = 0;
+      document.getElementById('quiz-complete').classList.add('hidden');
+      document.getElementById('quiz-container').classList.remove('hidden');
+      renderQuiz();
+    });
+
+    // Simple lightweight confetti celebration
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#4F46E5', '#0D9488', '#F59E0B', '#F43F5E', '#06B6D4', '#8B5CF6'];
+      const pieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 200,
+        r: 5 + Math.random() * 6,
+        d: Math.random() * 4 + 2,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        tilt: Math.random() * 10 - 5
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.r, p.r * 1.4);
+          p.y += p.d;
+          p.x += Math.sin(frames * 0.05 + p.tilt) * 1.5;
+        });
+        frames++;
+        if (frames < 180) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    // Initial render
+    window.addEventListener('DOMContentLoaded', () => {
+      renderExploreSVG();
+      renderProof();
+      renderRatioMachine();
+      renderQuiz();
+    });
+  </script>
+</body>
+</html>
