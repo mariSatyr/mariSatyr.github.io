@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tectonic Journey — an interactive plate explorer</title>
+<style>
+  :root{
+    --bg:#070c16;
+    --panel:#0d1526;
+    --panel-2:#101c31;
+    --line:#1d2b45;
+    --ink:#e8eefa;
+    --muted:#93a7c4;
+    --amber:#f2b53c;
+    --teal:#3ec6b0;
+    --rose:#e2607a;
+    --indigo:#7b95f7;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1200px 620px at 18% -10%, #14243f 0%, transparent 62%),
+      radial-gradient(900px 520px at 92% 112%, #12283a 0%, transparent 58%),
+      var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    padding:30px 18px 60px;
+    min-height:100vh;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+
+  header{margin-bottom:22px}
+  .eyebrow{
+    font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--amber);font-weight:700;margin:0 0 8px;
+  }
+  h1{
+    font-size:clamp(28px,5.2vw,44px);
+    line-height:1.08;margin:0 0 10px;letter-spacing:-.02em;font-weight:750;
+  }
+  h1 span{color:var(--teal)}
+  .lede{margin:0;color:var(--muted);max-width:62ch;font-size:15.5px}
+
+  .panel{
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:0 24px 60px -30px rgba(0,0,0,.9);
+  }
+  .map-panel{padding:14px 14px 18px;margin-top:22px}
+  svg#world{display:block;width:100%;height:auto;border-radius:12px;background:
+    radial-gradient(60% 90% at 50% 45%, #0f2138 0%, #08111f 100%);}
+  .graticule{stroke:#1b2c46;stroke-width:1;fill:none}
+  .equator{stroke:#28405f;stroke-width:1.4;stroke-dasharray:6 7}
+  .continent{stroke:rgba(255,255,255,.26);stroke-width:1;stroke-linejoin:round}
+  .clabel{font-weight:650;letter-spacing:.02em;pointer-events:none;fill:#d7e6fa}
+  .note{font-weight:700;letter-spacing:.16em;text-transform:uppercase;pointer-events:none;fill:#f2b53c}
+
+  .controls{
+    display:flex;flex-wrap:wrap;align-items:center;gap:14px;
+    margin-top:14px;padding:0 4px;
+  }
+  button{
+    font:inherit;font-weight:650;font-size:14px;
+    background:linear-gradient(180deg,#2a4a72,#1d3352);
+    color:#eaf2ff;border:1px solid #33547f;border-radius:999px;
+    padding:9px 18px;cursor:pointer;transition:transform .12s ease, filter .12s ease;
+  }
+  button:hover{filter:brightness(1.12)}
+  button:active{transform:scale(.97)}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;flex:1 1 220px;height:6px;border-radius:99px;
+    background:linear-gradient(90deg,#f2b53c,#3ec6b0 55%,#7b95f7);
+    outline:none;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+    background:#fff;border:3px solid #1b3352;box-shadow:0 2px 8px rgba(0,0,0,.5);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #1b3352;
+  }
+  .readout{
+    font-variant-numeric:tabular-nums;font-weight:700;font-size:14.5px;
+    color:var(--ink);min-width:190px;text-align:right;
+  }
+  .readout small{display:block;font-weight:500;font-size:11.5px;color:var(--muted);letter-spacing:.04em}
+
+  h2{
+    font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);
+    margin:44px 0 16px;font-weight:700;
+  }
+  .cards{display:grid;gap:16px;grid-template-columns:1fr}
+  @media(min-width:820px){.cards{grid-template-columns:repeat(3,1fr)}}
+  .card{padding:16px 16px 18px}
+  .card h3{margin:12px 0 6px;font-size:17.5px;letter-spacing:-.01em}
+  .card p{margin:0;color:var(--muted);font-size:14.2px}
+  .card .tag{
+    display:inline-block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    font-weight:700;padding:3px 9px;border-radius:99px;margin-bottom:2px;
+  }
+  .tag.c1{color:#ffd48a;background:rgba(242,181,60,.13);border:1px solid rgba(242,181,60,.32)}
+  .tag.c2{color:#8fe6d8;background:rgba(62,198,176,.13);border:1px solid rgba(62,198,176,.32)}
+  .tag.c3{color:#ffa9bb;background:rgba(226,96,122,.13);border:1px solid rgba(226,96,122,.32)}
+  svg.diagram{display:block;width:100%;height:auto}
+
+  .facts{display:grid;gap:14px;grid-template-columns:1fr;margin-top:16px}
+  @media(min-width:700px){.facts{grid-template-columns:repeat(3,1fr)}}
+  .fact{padding:16px}
+  .fact .big{font-size:26px;font-weight:750;letter-spacing:-.02em;color:var(--amber);line-height:1.1}
+  .fact .cap{font-size:13px;color:var(--muted);margin-top:4px}
+
+  footer{margin-top:38px;color:#5f7392;font-size:12.5px;text-align:center}
+
+  /* ---------- diagram animation ---------- */
+  .anim{transform-box:fill-box;transform-origin:center}
+  .conv-left{animation:convL 3s ease-in-out infinite alternate}
+  .conv-right{animation:convR 3s ease-in-out infinite alternate}
+  @keyframes convL{from{transform:translateX(-4px)}to{transform:translateX(5px)}}
+  @keyframes convR{from{transform:translateX(4px)}to{transform:translateX(-5px)}}
+
+  .div-left{animation:divL 3.2s ease-in-out infinite alternate}
+  .div-right{animation:divR 3.2s ease-in-out infinite alternate}
+  @keyframes divL{from{transform:translateX(3px)}to{transform:translateX(-7px)}}
+  @keyframes divR{from{transform:translateX(-3px)}to{transform:translateX(7px)}}
+
+  .tr-top{animation:trT 2.6s ease-in-out infinite alternate}
+  .tr-bot{animation:trB 2.6s ease-in-out infinite alternate}
+  @keyframes trT{from{transform:translateX(-9px)}to{transform:translateX(9px)}}
+  @keyframes trB{from{transform:translateX(9px)}to{transform:translateX(-9px)}}
+
+  .rise{animation:rise 2.8s ease-in infinite}
+  .rise.d1{animation-delay:.6s}
+  .rise.d2{animation-delay:1.4s}
+  @keyframes rise{
+    0%{transform:translateY(6px);opacity:0}
+    25%{opacity:.95}
+    100%{transform:translateY(-34px);opacity:0}
+  }
+
+  .grow{animation:grow 3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:bottom center}
+  @keyframes grow{from{transform:scaleY(.82)}to{transform:scaleY(1.05)}}
+
+  .quake{animation:quake 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes quake{
+    0%,100%{opacity:.15;transform:scale(.75)}
+    45%{opacity:1;transform:scale(1.2)}
+  }
+
+  .arrow-in{animation:arrowIn 2.2s ease-in-out infinite alternate}
+  @keyframes arrowIn{from{opacity:.35}to{opacity:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">Earth science · interactive</p>
+    <h1>Tectonic <span>Journey</span></h1>
+    <p class="lede">Watch the continents drift back 250 million years to the supercontinent Pangaea, then explore what happens where plates meet.</p>
+  </header>
+
+  <section class="panel map-panel">
+    <svg id="world" viewBox="0 0 1000 500" role="img" aria-label="Animated world map showing continents drifting from Pangaea to the present day"></svg>
+
+    <div class="controls">
+      <button id="playBtn" type="button">▶ Play drift</button>
+      <input id="time" type="range" min="0" max="250" value="0" step="1" aria-label="Time in millions of years ago" />
+      <div class="readout"><span id="readout">250 million years ago</span><small id="subreadout">The supercontinent Pangaea</small></div>
+    </div>
+  </section>
+
+  <h2>Where plates meet</h2>
+  <div class="cards">
+
+    <section class="panel card">
+      <span class="tag c1">Convergent</span>
+      <svg class="diagram" viewBox="0 0 320 170" role="img" aria-label="Two plates colliding, one subducting beneath the other">
+        <defs>
+          <linearGradient id="gConvA" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#5c6f92"/><stop offset="1" stop-color="#2c3c58"/>
+          </linearGradient>
+          <linearGradient id="gConvB" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#7f8fb3"/><stop offset="1" stop-color="#3b4c6b"/>
+          </linearGradient>
+        </defs>
+
+
+        <g class="conv-left anim">
+          <polygon points="0,62 150,62 205,142 118,142" fill="url(#gConvA)" stroke="#8fa6c8" stroke-width="1.2" stroke-linejoin="round"/>
+        </g>
+        <g class="conv-right anim">
+          <polygon points="150,62 320,62 320,142 176,142" fill="url(#gConvB)" stroke="#a9bcd8" stroke-width="1.2" stroke-linejoin="round"/>
+        </g>
+
+        <polygon class="grow" points="152,62 178,26 204,62" fill="#8d7f9e" stroke="#c3b4d6" stroke-width="1.2" stroke-linejoin="round"/>
+
+        <circle class="rise" cx="212" cy="130" r="4.2" fill="#f2b53c"/>
+        <circle class="rise d1" cx="224" cy="132" r="3.2" fill="#e2607a"/>
+        <circle class="rise d2" cx="204" cy="134" r="3.6" fill="#f2b53c"/>
+
+        <g class="arrow-in" fill="#f2b53c">
+          <polygon points="34,26 74,26 74,18 96,32 74,46 74,38 34,38"/>
+          <polygon points="286,26 246,26 246,18 224,32 246,46 246,38 286,38"/>
+        </g>
+      </svg>
+      <h3>Plates collide</h3>
+      <p>Dense ocean crust dives beneath the lighter continental plate in a subduction zone. You get deep trenches, rising magma and folded mountain belts like the Andes and the Himalayas.</p>
+    </section>
+
+    <section class="panel card">
+      <span class="tag c2">Divergent</span>
+      <svg class="diagram" viewBox="0 0 320 170" role="img" aria-label="Two plates pulling apart with magma rising in the gap">
+        <defs>
+          <linearGradient id="gDivA" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#4f7f8c"/><stop offset="1" stop-color="#27414f"/>
+          </linearGradient>
+          <linearGradient id="gDivB" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#6f9aa6"/><stop offset="1" stop-color="#2f4c5b"/>
+          </linearGradient>
+        </defs>
+
+        <rect x="126" y="60" width="70" height="84" fill="#3a2130"/>
+        <g class="div-left anim">
+          <polygon points="0,62 132,62 132,144 0,144" fill="url(#gDivA)" stroke="#9dc4cf" stroke-width="1.2" stroke-linejoin="round"/>
+        </g>
+        <g class="div-right anim">
+          <polygon points="188,62 320,62 320,144 188,144" fill="url(#gDivB)" stroke="#b6d6df" stroke-width="1.2" stroke-linejoin="round"/>
+        </g>
+
+        <polygon points="136,62 160,34 184,62" fill="#7a4a5c" stroke="#d08a9f" stroke-width="1.2" stroke-linejoin="round"/>
+        <circle class="rise" cx="160" cy="120" r="4" fill="#f2b53c"/>
+        <circle class="rise d1" cx="149" cy="126" r="3" fill="#e2607a"/>
+        <circle class="rise d2" cx="171" cy="124" r="3.4" fill="#f2b53c"/>
+
+        <g class="arrow-in" fill="#3ec6b0">
+          <polygon points="96,26 56,26 56,18 34,32 56,46 56,38 96,38"/>
+          <polygon points="224,26 264,26 264,18 286,32 264,46 264,38 224,38"/>
+        </g>
+      </svg>
+      <h3>Plates pull apart</h3>
+      <p>Magma rises to fill the gap and cools into brand new ocean floor along a mid-ocean ridge, pushing the plates outward. That builds rift valleys and ridges like the Mid-Atlantic.</p>
+    </section>
+
+    <section class="panel card">
+      <span class="tag c3">Transform</span>
+      <svg class="diagram" viewBox="0 0 320 170" role="img" aria-label="Two plates sliding past each other along a fault">
+        <defs>
+          <linearGradient id="gTrA" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#8a6f86"/><stop offset="1" stop-color="#4a3950"/>
+          </linearGradient>
+          <linearGradient id="gTrB" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#6a7fa8"/><stop offset="1" stop-color="#33425f"/>
+          </linearGradient>
+        </defs>
+
+        <g class="tr-top anim">
+          <polygon points="0,40 320,40 320,92 0,92" fill="url(#gTrA)" stroke="#c3a8bd" stroke-width="1.2" stroke-linejoin="round"/>
+        </g>
+        <g class="tr-bot anim">
+          <polygon points="0,100 320,100 320,152 0,152" fill="url(#gTrB)" stroke="#a6bad8" stroke-width="1.2" stroke-linejoin="round"/>
+        </g>
+
+        <line x1="0" y1="96" x2="320" y2="96" stroke="#e2607a" stroke-width="2.4" stroke-dasharray="9 7"/>
+
+        <g class="quake">
+          <polygon points="160,72 168,88 184,88 171,99 176,116 160,105 144,116 149,99 136,88 152,88"
+                   fill="#ffd48a" stroke="#f2b53c" stroke-width="1"/>
+        </g>
+
+        <g class="arrow-in" fill="#e2607a">
+          <polygon points="36,54 96,54 96,46 118,62 96,78 96,70 36,70"/>
+          <polygon points="284,122 224,122 224,114 202,130 224,146 224,138 284,138"/>
+        </g>
+      </svg>
+      <h3>Plates slide past</h3>
+      <p>Crust is neither made nor destroyed here, so stress just builds until it snaps. That gives shallow, sharp earthquakes along long strike-slip faults like the San Andreas.</p>
+    </section>
+
+  </div>
+
+  <h2>A few numbers worth knowing</h2>
+  <div class="facts">
+    <section class="panel fact">
+      <div class="big">250 Ma</div>
+      <div class="cap">When Pangaea began to break apart, roughly a quarter of a billion years ago.</div>
+    </section>
+    <section class="panel fact">
+      <div class="big">1–10 cm</div>
+      <div class="cap">How far plates move each year, about the speed your fingernails grow.</div>
+    </section>
+    <section class="panel fact">
+      <div class="big">~15</div>
+      <div class="cap">Major plates, plus dozens of smaller ones, make up Earth's broken outer shell.</div>
+    </section>
+  </div>
+
+  <footer>Tectonic Journey · drag the slider to travel through time</footer>
+</div>
+
+<script>
+(function () {
+  var W = 1000, H = 500;
+  var NS = 'http://www.w3.org/2000/svg';
+  var world = document.getElementById('world');
+  var slider = document.getElementById('time');
+  var readout = document.getElementById('readout');
+  var subreadout = document.getElementById('subreadout');
+  var playBtn = document.getElementById('playBtn');
+
+  function proj(pt) {
+    return [ (pt[0] + 180) / 360 * W, (90 - pt[1]) / 180 * H ];
+  }
+  function centroid(pts) {
+    var x = 0, y = 0, i;
+    for (i = 0; i < pts.length; i++) { x += pts[i][0]; y += pts[i][1]; }
+    return [ x / pts.length, y / pts.length ];
+  }
+  function rotatePt(p, c, a) {
+    var s = Math.sin(a), co = Math.cos(a);
+    var dx = p[0] - c[0], dy = p[1] - c[1];
+    return [ c[0] + dx * co - dy * s, c[1] + dx * s + dy * co ];
+  }
+  function lerpPt(a, b, t) {
+    return [ a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t ];
+  }
+
+  var CONTINENTS = [
+    {
+      name: 'Eurasia', fill: '#8f9fd4', rot: 14, target: [618, 176],
+      pts: [[-10,36],[-9,44],[-2,48],[5,53],[10,58],[20,70],[30,70],[45,68],[60,70],[75,73],[100,76],[120,74],[140,72],[160,70],[170,66],[180,65],[180,60],[160,58],[145,45],[130,35],[122,31],[120,22],[108,18],[105,10],[100,6],[95,16],[90,22],[80,15],[72,20],[65,25],[57,25],[48,30],[35,36],[28,37],[20,40],[12,45],[0,43]]
+    },
+    {
+      name: 'Africa', fill: '#d9a05b', rot: -4, target: [502, 266],
+      pts: [[-17,15],[-5,5],[10,4],[9,-1],[13,-12],[18,-22],[26,-34],[33,-30],[40,-15],[42,-2],[51,12],[43,12],[35,25],[33,31],[25,32],[10,37],[-6,36],[-17,21]]
+    },
+    {
+      name: 'North America', fill: '#6ba8a0', rot: -26, target: [396, 174],
+      pts: [[-168,65],[-160,71],[-130,70],[-100,72],[-80,73],[-62,60],[-55,47],[-66,45],[-70,41],[-76,35],[-81,25],[-97,26],[-105,20],[-115,29],[-124,40],[-124,48],[-135,58],[-150,60]]
+    },
+    {
+      name: 'Antarctica', fill: '#a8c6e0', rot: 0, target: [522, 398],
+      pts: [[-180,-72],[-140,-75],[-100,-73],[-60,-64],[-20,-70],[20,-70],[60,-68],[100,-67],[140,-67],[180,-70],[180,-86],[-180,-86]]
+    },
+    {
+      name: 'South America', fill: '#7fb069', rot: -16, target: [438, 322],
+      pts: [[-81,8],[-70,12],[-60,10],[-50,0],[-35,-5],[-38,-15],[-48,-25],[-58,-38],[-65,-45],[-70,-52],[-75,-50],[-72,-40],[-71,-30],[-70,-18],[-81,-5]]
+    },
+    {
+      name: 'Australia', fill: '#c98b9e', rot: -12, target: [640, 330],
+      pts: [[113,-22],[115,-34],[129,-32],[138,-35],[147,-38],[153,-28],[146,-18],[142,-11],[132,-11],[125,-14]]
+    },
+    {
+      name: 'Greenland', fill: '#9ad3cb', rot: -20, target: [452, 132],
+      pts: [[-45,60],[-22,70],[-20,82],[-45,84],[-58,78],[-55,65]]
+    }
+  ];
+
+  /* --- background graticule --- */
+  var grid = document.createElementNS(NS, 'g');
+  var lon, lat, l;
+  for (lon = -150; lon <= 150; lon += 30) {
+    l = document.createElementNS(NS, 'line');
+    var x = proj([lon, 0])[0];
+    l.setAttribute('x1', x); l.setAttribute('x2', x);
+    l.setAttribute('y1', 0); l.setAttribute('y2', H);
+    l.setAttribute('class', 'graticule');
+    grid.appendChild(l);
+  }
+  for (lat = -60; lat <= 60; lat += 30) {
+    l = document.createElementNS(NS, 'line');
+    var y = proj([0, lat])[1];
+    l.setAttribute('x1', 0); l.setAttribute('x2', W);
+    l.setAttribute('y1', y); l.setAttribute('y2', y);
+    l.setAttribute('class', 'graticule');
+    grid.appendChild(l);
+  }
+  l = document.createElementNS(NS, 'line');
+  l.setAttribute('x1', 0); l.setAttribute('x2', W);
+  l.setAttribute('y1', H / 2); l.setAttribute('y2', H / 2);
+  l.setAttribute('class', 'equator');
+  grid.appendChild(l);
+  world.appendChild(grid);
+
+  /* --- build continent shapes --- */
+  var layer = document.createElementNS(NS, 'g');
+  world.appendChild(layer);
+
+  var shapes = CONTINENTS.map(function (c) {
+    var present = c.pts.map(proj);
+    var c1 = centroid(present);
+    var a = (c.rot || 0) * Math.PI / 180;
+    var pang = present.map(function (p) {
+      var r = rotatePt(p, c1, a);
+      return [ r[0] + (c.target[0] - c1[0]), r[1] + (c.target[1] - c1[1]) ];
+    });
+
+    var poly = document.createElementNS(NS, 'polygon');
+    poly.setAttribute('class', 'continent');
+    poly.setAttribute('fill', c.fill);
+    layer.appendChild(poly);
+
+    var label = document.createElementNS(NS, 'text');
+    label.setAttribute('class', 'clabel');
+    label.setAttribute('text-anchor', 'middle');
+    label.setAttribute('font-size', '12.5');
+    label.setAttribute('font-family', '-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif');
+    label.textContent = c.name;
+    layer.appendChild(label);
+
+    return { present: present, pang: pang, poly: poly, label: label };
+  });
+
+  var pangaeaNote = document.createElementNS(NS, 'text');
+  pangaeaNote.setAttribute('class', 'note');
+  pangaeaNote.setAttribute('text-anchor', 'middle');
+  pangaeaNote.setAttribute('x', 500);
+  pangaeaNote.setAttribute('y', 44);
+  pangaeaNote.setAttribute('font-size', '15');
+  pangaeaNote.setAttribute('font-family', '-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif');
+  pangaeaNote.textContent = 'Pangaea · one landmass';
+  world.appendChild(pangaeaNote);
+
+  function draw(t) {
+    shapes.forEach(function (s) {
+      var cur = s.present.map(function (p, i) { return lerpPt(s.pang[i], p, t); });
+      s.poly.setAttribute('points', cur.map(function (p) {
+        return p[0].toFixed(1) + ',' + p[1].toFixed(1);
+      }).join(' '));
+
+      var c = centroid(cur);
+      s.label.setAttribute('x', c[0].toFixed(1));
+      s.label.setAttribute('y', (c[1] + 4).toFixed(1));
+      s.label.setAttribute('opacity', Math.max(0, (t - 0.5) / 0.5).toFixed(2));
+    });
+    pangaeaNote.setAttribute('opacity', Math.max(0, (0.4 - t) / 0.4).toFixed(2));
+  }
+
+  function setTime(ma) {
+    var t = ma / 250;
+    draw(t);
+    if (ma >= 250) {
+      readout.textContent = 'Today';
+      subreadout.textContent = 'Seven continents, still moving';
+    } else if (ma <= 1) {
+      readout.textContent = '250 million years ago';
+      subreadout.textContent = 'The supercontinent Pangaea';
+    } else {
+      readout.textContent = Math.round(ma) + ' million years ago';
+      subreadout.textContent = ma < 40 ? 'Pangaea is breaking up' : 'Continents on the move';
+    }
+  }
+
+  var anim = null;
+
+  function tick(now) {
+    if (!anim) return;
+    var p = Math.min(1, (now - anim.t0) / anim.dur);
+    var eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+    var v = anim.from + (anim.to - anim.from) * eased;
+    slider.value = v;
+    setTime(v);
+    if (p < 1) {
+      requestAnimationFrame(tick);
+    } else {
+      anim = null;
+      playBtn.textContent = '↻ Replay drift';
+    }
+  }
+
+  playBtn.addEventListener('click', function () {
+    if (anim) {
+      anim = null;
+      playBtn.textContent = '▶ Play drift';
+      return;
+    }
+    var current = Number(slider.value);
+    var from = current >= 249 ? 0 : current;
+    slider.value = from;
+    setTime(from);
+    anim = { from: from, to: 250, t0: performance.now(), dur: 11000 * (1 - from / 250) + 1200 };
+    playBtn.textContent = '❚❚ Pause';
+    requestAnimationFrame(tick);
+  });
+
+  slider.addEventListener('input', function () {
+    anim = null;
+    playBtn.textContent = Number(slider.value) >= 249 ? '↻ Replay drift' : '▶ Play drift';
+    setTime(Number(slider.value));
+  });
+
+  setTime(0);
+})();
+</script>
+</body>
+</html>
