@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Function Transformations — Algebra</title>
+  <style>
+:root {
+  --bg: #f8f7f3;
+  --paper: #ffffff;
+  --ink: #111111;
+  --muted: #555555;
+  --line: #d4d2cc;
+  --grid: #e8e6e0;
+  --accent: #1d4e89;
+  --accent-soft: #e6eef7;
+  --ok: #1b6b3a;
+  --ok-soft: #e7f4ec;
+  --bad: #a62626;
+  --bad-soft: #fbeaea;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 18px 14px 48px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+.sheet {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 8px;
+  margin-bottom: 16px;
+}
+
+.subject {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+h1 {
+  font-size: 1.55rem;
+  margin: 2px 0 0;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.back-link {
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+}
+.back-link:hover { color: var(--ink); border-color: var(--ink); }
+
+.panel {
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  padding: 14px;
+  margin-bottom: 16px;
+}
+
+.eq-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.equation {
+  font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.equation .acc { color: var(--accent); }
+
+.status-tag {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 4px 10px;
+  border-radius: 3px;
+}
+
+.graph-wrap {
+  width: 100%;
+  touch-action: none;
+}
+
+svg.graph {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.slider-row {
+  display: grid;
+  grid-template-columns: 100px 1fr 145px;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 560px) {
+  .slider-row {
+    grid-template-columns: 82px 1fr;
+  }
+  .slider-hint {
+    grid-column: 1 / -1;
+    margin-top: -6px;
+  }
+}
+
+.slider-label {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.slider-label span {
+  font-family: "Cambria Math", Georgia, serif;
+  font-style: italic;
+  color: var(--accent);
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  background: var(--line);
+  border-radius: 2px;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1.5px var(--ink);
+  margin-top: -10px;
+}
+
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  background: var(--line);
+  border-radius: 2px;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+
+.slider-hint {
+  font-size: 0.84rem;
+  color: var(--muted);
+  text-align: right;
+}
+@media (max-width: 560px) {
+  .slider-hint { text-align: left; }
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+button.btn {
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 8px 13px;
+  min-height: 40px;
+  border: 1.5px solid var(--ink);
+  background: #ffffff;
+  color: var(--ink);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+button.btn:hover { background: var(--bg); }
+
+button.btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+button.btn-reset {
+  margin-left: auto;
+  border-color: var(--line);
+  color: var(--muted);
+}
+button.btn-reset:hover { border-color: var(--ink); color: var(--ink); }
+
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.stat-item strong {
+  color: var(--ink);
+}
+
+.big-readout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.readout-box {
+  border: 1.5px solid var(--ink);
+  padding: 10px 12px;
+  border-radius: 3px;
+  background: #faf9f6;
+}
+
+.readout-box.accent-box {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.readout-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.readout-val {
+  font-size: 1.65rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.readout-box.accent-box .readout-val { color: var(--accent); }
+
+/* Quiz */
+.quiz-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+
+.quiz-head h2 {
+  font-size: 1.15rem;
+  margin: 0;
+}
+
+.quiz-count {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.quiz-q {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+
+.quiz-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 520px) {
+  .quiz-options { grid-template-columns: 1fr; }
+}
+
+.opt-btn {
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-align: left;
+  padding: 10px 12px;
+  min-height: 44px;
+  border: 1.5px solid var(--ink);
+  background: #ffffff;
+  color: var(--ink);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.opt-btn:hover:not(:disabled) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.opt-btn.correct {
+  background: var(--ok-soft);
+  border-color: var(--ok);
+  color: var(--ok);
+  font-weight: 700;
+}
+
+.opt-btn.wrong {
+  background: var(--bad-soft);
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+.opt-btn:disabled { cursor: default; }
+
+.quiz-feedback {
+  margin-top: 10px;
+  padding: 9px 12px;
+  font-size: 0.92rem;
+  border-radius: 3px;
+  display: none;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.ok { background: var(--ok-soft); border: 1px solid var(--ok); color: var(--ok); }
+.quiz-feedback.bad { background: var(--bad-soft); border: 1px solid var(--bad); color: var(--bad); }
+
+.quiz-nav {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.score-end {
+  text-align: center;
+  padding: 12px 0;
+}
+.score-end .big {
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <header>
+      <div>
+        <div class="subject">Algebra 1 / Algebra 2</div>
+        <h1>Function Transformations</h1>
+      </div>
+      <a class="back-link" href="index.html">All math explorers</a>
+    </header>
+
+    <section class="panel">
+      <div class="btn-row" style="margin-bottom:12px;" id="parent-btns">
+        <button type="button" class="btn active" data-fn="sq">x²</button>
+        <button type="button" class="btn" data-fn="abs">|x|</button>
+        <button type="button" class="btn" data-fn="sqrt">√x</button>
+        <button type="button" class="btn" data-fn="inv">1/x</button>
+        <button type="button" class="btn" data-fn="exp">2ˣ</button>
+        <button type="button" class="btn btn-reset" id="reset-btn">Reset</button>
+      </div>
+
+      <div class="eq-bar">
+        <div class="equation" id="eq-display">g(x) = f(x)</div>
+        <div class="status-tag">Gray = parent · Blue = transformed</div>
+      </div>
+
+      <div class="graph-wrap">
+        <svg id="graph" class="graph" viewBox="0 0 640 400" aria-label="Function transformations graph"></svg>
+      </div>
+
+      <div class="controls">
+        <div class="slider-row">
+          <label class="slider-label" for="slider-a"><span>a</span> = <b id="val-a">1</b></label>
+          <input type="range" id="slider-a" min="-3" max="3" step="0.5" value="1" />
+          <div class="slider-hint">a: stretch/flip</div>
+        </div>
+        <div class="slider-row">
+          <label class="slider-label" for="slider-h"><span>h</span> = <b id="val-h">0</b></label>
+          <input type="range" id="slider-h" min="-4" max="4" step="1" value="0" />
+          <div class="slider-hint">h: left/right</div>
+        </div>
+        <div class="slider-row">
+          <label class="slider-label" for="slider-k"><span>k</span> = <b id="val-k">0</b></label>
+          <input type="range" id="slider-k" min="-4" max="4" step="1" value="0" />
+          <div class="slider-hint">k: up/down</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="quiz-panel">
+      <div class="quiz-head">
+        <h2>Quick check (5 questions)</h2>
+        <div class="quiz-count" id="quiz-count">1 / 5</div>
+      </div>
+      <div id="quiz-body"></div>
+    </section>
+  </div>
+
+  <script>
+    const FUNCS = {
+      sq:   { label: 'x²',  fn: x => x * x, fmt: (a,h,k) => wrap(a, inner(h, '(', ')²'), k) },
+      abs:  { label: '|x|', fn: x => Math.abs(x), fmt: (a,h,k) => wrap(a, inner(h, '|', '|'), k) },
+      sqrt: { label: '√x',  fn: x => x >= 0 ? Math.sqrt(x) : NaN, fmt: (a,h,k) => wrap(a, '√(' + (h===0?'x':h>0?`x − ${h}`:`x + ${-h}`) + ')', k) },
+      inv:  { label: '1/x', fn: x => Math.abs(x) > 0.08 ? 1 / x : NaN, fmt: (a,h,k) => {
+        const denom = h===0 ? 'x' : h>0 ? `(x − ${h})` : `(x + ${-h})`;
+        const aPart = a === 1 ? '1' : a === -1 ? '−1' : fmtN(a);
+        const kPart = k === 0 ? '' : (k > 0 ? ` + ${k}` : ` − ${-k}`);
+        return `g(x) = <span class="acc">${aPart}</span>/${denom}${kPart}`;
+      } },
+      exp:  { label: '2ˣ',  fn: x => Math.pow(2, x), fmt: (a,h,k) => {
+        const aPart = a === 1 ? '' : a === -1 ? '−' : fmtN(a) + '·';
+        const ex = h===0 ? 'x' : h>0 ? `(x − ${h})` : `(x + ${-h})`;
+        const kPart = k === 0 ? '' : (k > 0 ? ` + ${k}` : ` − ${-k}`);
+        return `g(x) = <span class="acc">${aPart}</span>2<sup>${ex}</sup>${kPart}`;
+      } }
+    };
+
+    function fmtN(n) { return Number.isInteger(n) ? String(n) : n.toFixed(1).replace(/\.0$/, ''); }
+    function inner(h, l, r) { return h === 0 ? `${l}x${r}` : h > 0 ? `${l}x − ${h}${r}` : `${l}x + ${-h}${r}`; }
+    function wrap(a, core, k) {
+      const aPart = a === 1 ? '' : a === -1 ? '−' : fmtN(a);
+      const kPart = k === 0 ? '' : (k > 0 ? ` + ${k}` : ` − ${-k}`);
+      return `g(x) = <span class="acc">${aPart}</span>${core}${kPart}`;
+    }
+
+    let curFn = 'sq';
+    const svg = document.getElementById('graph');
+    const sliderA = document.getElementById('slider-a');
+    const sliderH = document.getElementById('slider-h');
+    const sliderK = document.getElementById('slider-k');
+    const eqDisplay = document.getElementById('eq-display');
+
+    const W = 640, H = 400;
+    const XMIN = -7, XMAX = 7, YMIN = -5, YMAX = 7;
+    const tx = x => ((x - XMIN) / (XMAX - XMIN)) * W;
+    const ty = y => H - ((y - YMIN) / (YMAX - YMIN)) * H;
+
+    function buildPolylines(fn, stroke, width, dash) {
+      let segs = [], cur = [];
+      const steps = 320;
+      for (let i = 0; i <= steps; i++) {
+        const x = XMIN + (i / steps) * (XMAX - XMIN);
+        const y = fn(x);
+        if (!Number.isFinite(y) || y < YMIN - 6 || y > YMAX + 6) {
+          if (cur.length > 1) segs.push(cur);
+          cur = [];
+        } else {
+          cur.push(`${tx(x).toFixed(1)},${ty(y).toFixed(1)}`);
+        }
+      }
+      if (cur.length > 1) segs.push(cur);
+      return segs.map(pts => `<polyline points="${pts.join(' ')}" fill="none" stroke="${stroke}" stroke-width="${width}" ${dash ? `stroke-dasharray="${dash}"` : ''} stroke-linecap="round"/>`).join('');
+    }
+
+    function draw() {
+      const a = parseFloat(sliderA.value);
+      const h = parseFloat(sliderH.value);
+      const k = parseFloat(sliderK.value);
+      document.getElementById('val-a').textContent = fmtN(a);
+      document.getElementById('val-h').textContent = fmtN(h);
+      document.getElementById('val-k').textContent = fmtN(k);
+
+      const fobj = FUNCS[curFn];
+      eqDisplay.innerHTML = fobj.fmt(a, h, k);
+
+      let s = '';
+      for (let x = XMIN; x <= XMAX; x++) {
+        const px = tx(x);
+        s += `<line x1="${px}" y1="0" x2="${px}" y2="${H}" stroke="${x === 0 ? '#111' : '#e8e6e0'}" stroke-width="${x === 0 ? 1.5 : 1}"/>`;
+        if (x !== 0 && x % 2 === 0) s += `<text x="${px}" y="${ty(0) + 14}" font-size="11" fill="#555" text-anchor="middle">${x}</text>`;
+      }
+      for (let y = YMIN; y <= YMAX; y++) {
+        const py = ty(y);
+        s += `<line x1="0" y1="${py}" x2="${W}" y2="${py}" stroke="${y === 0 ? '#111' : '#e8e6e0'}" stroke-width="${y === 0 ? 1.5 : 1}"/>`;
+        if (y !== 0 && y % 2 === 0) s += `<text x="${tx(0) - 8}" y="${py + 4}" font-size="11" fill="#555" text-anchor="end">${y}</text>`;
+      }
+
+      // Parent in light gray
+      s += buildPolylines(fobj.fn, '#b8b8b8', 2.4, '5 4');
+      // Transformed in accent color
+      s += buildPolylines(x => a * fobj.fn(x - h) + k, '#1d4e89', 3.2, '');
+
+      svg.innerHTML = s;
+    }
+
+    document.querySelectorAll('#parent-btns [data-fn]').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('#parent-btns [data-fn]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        curFn = btn.dataset.fn;
+        draw();
+      };
+    });
+    [sliderA, sliderH, sliderK].forEach(el => el.addEventListener('input', draw));
+    document.getElementById('reset-btn').onclick = () => {
+      sliderA.value = 1; sliderH.value = 0; sliderK.value = 0; draw();
+    };
+
+    // Mini SVG generator for quiz questions
+    function miniSvg(fnKey, a, h, k) {
+      const f = FUNCS[fnKey].fn;
+      const w = 220, hh = 130, xm = -4.5, xM = 4.5, ym = -3.5, yM = 4.5;
+      const xpx = x => ((x - xm)/(xM - xm))*w;
+      const ypx = y => hh - ((y - ym)/(yM - ym))*hh;
+      const curve = (fun, col, sw, dash) => {
+        let cur = [], segs = [];
+        for (let i = 0; i <= 120; i++) {
+          const x = xm + (i/120)*(xM-xm);
+          const y = fun(x);
+          if (!Number.isFinite(y) || y < ym - 2 || y > yM + 2) { if (cur.length>1) segs.push(cur); cur=[]; }
+          else cur.push(`${xpx(x).toFixed(1)},${ypx(y).toFixed(1)}`);
+        }
+        if (cur.length>1) segs.push(cur);
+        return segs.map(p => `<polyline points="${p.join(' ')}" fill="none" stroke="${col}" stroke-width="${sw}" ${dash?`stroke-dasharray="${dash}"`:''}/>`).join('');
+      };
+      return `<svg viewBox="0 0 ${w} ${hh}" style="width:100%;max-width:260px;border:1px solid #d4d2cc;background:#fff;margin-bottom:10px;display:block;">
+        <line x1="0" y1="${ypx(0)}" x2="${w}" y2="${ypx(0)}" stroke="#333" stroke-width="1"/>
+        <line x1="${xpx(0)}" y1="0" x2="${xpx(0)}" y2="${hh}" stroke="#333" stroke-width="1"/>
+        ${curve(f, '#bbb', 1.8, '4 3')}
+        ${curve(x => a*f(x-h)+k, '#1d4e89', 2.4, '')}
+      </svg>`;
+    }
+
+    const QUESTIONS = [
+      {
+        q: 'Which transformation moves the gray graph to the blue graph?',
+        svg: miniSvg('sq', 1, 2, 0),
+        opts: ['f(x + 2)', 'f(x − 2)', 'f(x) + 2', '2f(x)'],
+        ans: 1, why: 'The vertex shifted 2 units right, which is h = 2: f(x − 2).'
+      },
+      {
+        q: 'Which transformation matches the blue graph?',
+        svg: miniSvg('abs', -1, 0, 2),
+        opts: ['−f(x) + 2', '−f(x) − 2', 'f(x) + 2', 'f(−x) − 2'],
+        ans: 0, why: 'Flipped upside down (a = −1) and shifted up 2 (k = 2).'
+      },
+      {
+        q: 'What happened to √x to make the blue graph?',
+        svg: miniSvg('sqrt', 1, -2, -1),
+        opts: ['Right 2, up 1', 'Left 2, down 1', 'Left 1, down 2', 'Stretched by 2'],
+        ans: 1, why: 'The starting point moved from (0, 0) to (−2, −1).'
+      },
+      {
+        q: 'Which equation describes the blue parabola?',
+        svg: miniSvg('sq', 2, 0, 0),
+        opts: ['0.5f(x)', 'f(x) + 2', '2f(x)', '−2f(x)'],
+        ans: 2, why: 'It is vertically stretched by a factor of 2 (narrower, still opens up).'
+      },
+      {
+        q: 'Which equation shifts 2ˣ up 1 unit?',
+        svg: miniSvg('exp', 1, 0, 1),
+        opts: ['g(x) = 2ˣ⁺¹', 'g(x) = 2ˣ + 1', 'g(x) = 2·2ˣ', 'g(x) = 2ˣ − 1'],
+        ans: 1, why: 'Adding 1 outside the function (k = 1) shifts the entire graph up 1.'
+      }
+    ];
+
+    let qi = 0, score = 0, locked = false;
+    function renderQuiz() {
+      const countEl = document.getElementById('quiz-count');
+      const body = document.getElementById('quiz-body');
+      if (qi >= QUESTIONS.length) {
+        countEl.textContent = 'Done';
+        body.innerHTML = `<div class="score-end"><div class="big">${score} / ${QUESTIONS.length}</div><p style="margin:6px 0 14px;color:#555;">${score === 5 ? 'All 5 right.' : 'Good work. Try again anytime.'}</p><button class="btn active" id="retry">Try again</button></div>`;
+        document.getElementById('retry').onclick = () => { qi = 0; score = 0; locked = false; renderQuiz(); };
+        return;
+      }
+      const item = QUESTIONS[qi];
+      countEl.textContent = `${qi + 1} / ${QUESTIONS.length}`;
+      body.innerHTML = `
+        <div class="quiz-q">${item.q}</div>
+        ${item.svg}
+        <div class="quiz-options">${item.opts.map((o, i) => `<button class="opt-btn" data-i="${i}">${o}</button>`).join('')}</div>
+        <div class="quiz-feedback" id="qf"></div>
+        <div class="quiz-nav"><button class="btn active" id="qnext" style="display:none;">${qi === QUESTIONS.length - 1 ? 'See score' : 'Next'}</button></div>
+      `;
+      body.querySelectorAll('.opt-btn').forEach(btn => {
+        btn.onclick = () => {
+          if (locked) return;
+          locked = true;
+          const i = Number(btn.dataset.i);
+          const qf = document.getElementById('qf');
+          body.querySelectorAll('.opt-btn').forEach((b, j) => {
+            b.disabled = true;
+            if (j === item.ans) b.classList.add('correct');
+          });
+          if (i === item.ans) {
+            score++;
+            qf.className = 'quiz-feedback show ok';
+            qf.textContent = 'Correct. ' + item.why;
+          } else {
+            btn.classList.add('wrong');
+            qf.className = 'quiz-feedback show bad';
+            qf.textContent = 'Not quite. ' + item.why;
+          }
+          document.getElementById('qnext').style.display = 'inline-block';
+        };
+      });
+      document.getElementById('qnext').onclick = () => { qi++; locked = false; renderQuiz(); };
+    }
+
+    draw();
+    renderQuiz();
+  </script>
+</body>
+</html>

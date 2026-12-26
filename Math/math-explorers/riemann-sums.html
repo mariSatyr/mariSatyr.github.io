@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Riemann Sums — Calculus</title>
+  <style>
+:root {
+  --bg: #f8f7f3;
+  --paper: #ffffff;
+  --ink: #111111;
+  --muted: #555555;
+  --line: #d4d2cc;
+  --grid: #e8e6e0;
+  --accent: #1d4e89;
+  --accent-soft: #e6eef7;
+  --ok: #1b6b3a;
+  --ok-soft: #e7f4ec;
+  --bad: #a62626;
+  --bad-soft: #fbeaea;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 18px 14px 48px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+.sheet {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 8px;
+  margin-bottom: 16px;
+}
+
+.subject {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+h1 {
+  font-size: 1.55rem;
+  margin: 2px 0 0;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.back-link {
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+}
+.back-link:hover { color: var(--ink); border-color: var(--ink); }
+
+.panel {
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  padding: 14px;
+  margin-bottom: 16px;
+}
+
+.eq-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.equation {
+  font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.equation .acc { color: var(--accent); }
+
+.status-tag {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 4px 10px;
+  border-radius: 3px;
+}
+
+.graph-wrap {
+  width: 100%;
+  touch-action: none;
+}
+
+svg.graph {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.slider-row {
+  display: grid;
+  grid-template-columns: 100px 1fr 145px;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 560px) {
+  .slider-row {
+    grid-template-columns: 82px 1fr;
+  }
+  .slider-hint {
+    grid-column: 1 / -1;
+    margin-top: -6px;
+  }
+}
+
+.slider-label {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.slider-label span {
+  font-family: "Cambria Math", Georgia, serif;
+  font-style: italic;
+  color: var(--accent);
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  background: var(--line);
+  border-radius: 2px;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1.5px var(--ink);
+  margin-top: -10px;
+}
+
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  background: var(--line);
+  border-radius: 2px;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+
+.slider-hint {
+  font-size: 0.84rem;
+  color: var(--muted);
+  text-align: right;
+}
+@media (max-width: 560px) {
+  .slider-hint { text-align: left; }
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+button.btn {
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 8px 13px;
+  min-height: 40px;
+  border: 1.5px solid var(--ink);
+  background: #ffffff;
+  color: var(--ink);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+button.btn:hover { background: var(--bg); }
+
+button.btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+button.btn-reset {
+  margin-left: auto;
+  border-color: var(--line);
+  color: var(--muted);
+}
+button.btn-reset:hover { border-color: var(--ink); color: var(--ink); }
+
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.stat-item strong {
+  color: var(--ink);
+}
+
+.big-readout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.readout-box {
+  border: 1.5px solid var(--ink);
+  padding: 10px 12px;
+  border-radius: 3px;
+  background: #faf9f6;
+}
+
+.readout-box.accent-box {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.readout-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.readout-val {
+  font-size: 1.65rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.readout-box.accent-box .readout-val { color: var(--accent); }
+
+/* Quiz */
+.quiz-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+
+.quiz-head h2 {
+  font-size: 1.15rem;
+  margin: 0;
+}
+
+.quiz-count {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.quiz-q {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+
+.quiz-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 520px) {
+  .quiz-options { grid-template-columns: 1fr; }
+}
+
+.opt-btn {
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-align: left;
+  padding: 10px 12px;
+  min-height: 44px;
+  border: 1.5px solid var(--ink);
+  background: #ffffff;
+  color: var(--ink);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.opt-btn:hover:not(:disabled) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.opt-btn.correct {
+  background: var(--ok-soft);
+  border-color: var(--ok);
+  color: var(--ok);
+  font-weight: 700;
+}
+
+.opt-btn.wrong {
+  background: var(--bad-soft);
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+.opt-btn:disabled { cursor: default; }
+
+.quiz-feedback {
+  margin-top: 10px;
+  padding: 9px 12px;
+  font-size: 0.92rem;
+  border-radius: 3px;
+  display: none;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.ok { background: var(--ok-soft); border: 1px solid var(--ok); color: var(--ok); }
+.quiz-feedback.bad { background: var(--bad-soft); border: 1px solid var(--bad); color: var(--bad); }
+
+.quiz-nav {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.score-end {
+  text-align: center;
+  padding: 12px 0;
+}
+.score-end .big {
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <header>
+      <div>
+        <div class="subject">Calculus</div>
+        <h1>Riemann Sums</h1>
+      </div>
+      <a class="back-link" href="index.html">All math explorers</a>
+    </header>
+
+    <section class="panel">
+      <div class="big-readout">
+        <div class="readout-box accent-box">
+          <div class="readout-label">Approx. area (n = <span id="n-badge">6</span>)</div>
+          <div class="readout-val" id="approx-val">0.0000</div>
+        </div>
+        <div class="readout-box">
+          <div class="readout-label">Exact integral</div>
+          <div class="readout-val" id="exact-val">2.6667</div>
+        </div>
+        <div class="readout-box">
+          <div class="readout-label">Error</div>
+          <div class="readout-val" id="err-val">0.0000</div>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button type="button" class="btn active" data-curve="sq">f(x) = x² on [0, 2]</button>
+        <button type="button" class="btn" data-curve="sin">f(x) = sin x on [0, π]</button>
+      </div>
+
+      <div class="graph-wrap">
+        <svg id="graph" class="graph" viewBox="0 0 640 360" aria-label="Riemann sums graph"></svg>
+      </div>
+
+      <div class="btn-row" style="margin-top:12px;" id="method-btns">
+        <button type="button" class="btn active" data-method="left">Left</button>
+        <button type="button" class="btn" data-method="right">Right</button>
+        <button type="button" class="btn" data-method="mid">Midpoint</button>
+        <button type="button" class="btn" data-method="trap">Trapezoid</button>
+      </div>
+
+      <div class="controls">
+        <div class="slider-row">
+          <label class="slider-label" for="slider-n"><span>n</span> = <b id="val-n">6</b></label>
+          <input type="range" id="slider-n" min="1" max="100" step="1" value="6" />
+          <div class="slider-hint" id="hint-n">rectangles</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="quiz-panel">
+      <div class="quiz-head">
+        <h2>Quick check (5 questions)</h2>
+        <div class="quiz-count" id="quiz-count">1 / 5</div>
+      </div>
+      <div id="quiz-body"></div>
+    </section>
+  </div>
+
+  <script>
+    const CURVES = {
+      sq: {
+        label: 'x²', a: 0, b: 2, yMax: 4.5, exact: 8 / 3,
+        fn: x => x * x,
+        ticks: [0, 0.5, 1, 1.5, 2],
+        fmtTick: v => String(v)
+      },
+      sin: {
+        label: 'sin x', a: 0, b: Math.PI, yMax: 1.25, exact: 2,
+        fn: x => Math.sin(x),
+        ticks: [0, Math.PI/4, Math.PI/2, 3*Math.PI/4, Math.PI],
+        fmtTick: v => v === 0 ? '0' : Math.abs(v - Math.PI) < 0.01 ? 'π' : Math.abs(v - Math.PI/2) < 0.01 ? 'π/2' : v.toFixed(2)
+      }
+    };
+
+    let curCurve = 'sq';
+    let method = 'left';
+
+    const svg = document.getElementById('graph');
+    const sliderN = document.getElementById('slider-n');
+
+    const W = 640, H = 360;
+    const PADL = 44, PADR = 20, PADT = 20, PADB = 34;
+
+    function draw() {
+      const c = CURVES[curCurve];
+      const n = parseInt(sliderN.value, 10);
+      const dx = (c.b - c.a) / n;
+
+      document.getElementById('val-n').textContent = n;
+      document.getElementById('n-badge').textContent = n;
+      document.getElementById('hint-n').textContent = method === 'trap' ? 'trapezoids' : 'rectangles';
+
+      const tx = x => PADL + ((x - c.a) / (c.b - c.a)) * (W - PADL - PADR);
+      const ty = y => H - PADB - (y / c.yMax) * (H - PADT - PADB);
+
+      let s = '';
+
+      // Shapes + area calculation
+      let area = 0;
+      const strokeW = n > 50 ? 0.4 : 1;
+      for (let i = 0; i < n; i++) {
+        const x0 = c.a + i * dx;
+        const x1 = x0 + dx;
+        if (method === 'trap') {
+          const y0 = c.fn(x0), y1 = c.fn(x1);
+          area += 0.5 * (y0 + y1) * dx;
+          s += `<polygon points="${tx(x0)},${ty(0)} ${tx(x0)},${ty(y0)} ${tx(x1)},${ty(y1)} ${tx(x1)},${ty(0)}" fill="rgba(29,78,137,0.22)" stroke="#1d4e89" stroke-width="${strokeW}"/>`;
+        } else {
+          const xs = method === 'left' ? x0 : method === 'right' ? x1 : x0 + dx / 2;
+          const y = c.fn(xs);
+          area += y * dx;
+          const rx = tx(x0), rw = tx(x1) - tx(x0);
+          const ry = ty(y), rh = ty(0) - ty(y);
+          s += `<rect x="${rx.toFixed(2)}" y="${ry.toFixed(2)}" width="${rw.toFixed(2)}" height="${rh.toFixed(2)}" fill="rgba(29,78,137,0.22)" stroke="#1d4e89" stroke-width="${strokeW}"/>`;
+        }
+      }
+
+      // Axes
+      s += `<line x1="${PADL}" y1="${ty(0)}" x2="${W - PADR}" y2="${ty(0)}" stroke="#111" stroke-width="1.5"/>`;
+      s += `<line x1="${PADL}" y1="${PADT}" x2="${PADL}" y2="${ty(0)}" stroke="#111" stroke-width="1.5"/>`;
+
+      c.ticks.forEach(t => {
+        const px = tx(t);
+        s += `<line x1="${px}" y1="${ty(0)}" x2="${px}" y2="${ty(0)+5}" stroke="#111"/>`;
+        s += `<text x="${px}" y="${ty(0)+19}" font-size="11" fill="#444" text-anchor="middle">${c.fmtTick(t)}</text>`;
+      });
+
+      const ySteps = curCurve === 'sq' ? [1, 2, 3, 4] : [0.5, 1];
+      ySteps.forEach(yv => {
+        const py = ty(yv);
+        s += `<line x1="${PADL-4}" y1="${py}" x2="${PADL}" y2="${py}" stroke="#111"/>`;
+        s += `<text x="${PADL-8}" y="${py+4}" font-size="11" fill="#444" text-anchor="end">${yv}</text>`;
+      });
+
+      // Curve
+      let pts = [];
+      for (let i = 0; i <= 180; i++) {
+        const x = c.a + (i / 180) * (c.b - c.a);
+        pts.push(`${tx(x).toFixed(1)},${ty(c.fn(x)).toFixed(1)}`);
+      }
+      s += `<polyline points="${pts.join(' ')}" fill="none" stroke="#111111" stroke-width="2.6"/>`;
+
+      svg.innerHTML = s;
+
+      const err = area - c.exact;
+      document.getElementById('approx-val').textContent = area.toFixed(4);
+      document.getElementById('exact-val').textContent = c.exact.toFixed(4);
+      document.getElementById('err-val').textContent = (err >= 0 ? '+' : '') + err.toFixed(4);
+    }
+
+    document.querySelectorAll('[data-curve]').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('[data-curve]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        curCurve = btn.dataset.curve;
+        draw();
+      };
+    });
+
+    document.querySelectorAll('[data-method]').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('[data-method]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        method = btn.dataset.method;
+        draw();
+      };
+    });
+
+    sliderN.addEventListener('input', draw);
+
+    const QUESTIONS = [
+      {
+        q: 'For an increasing function like f(x) = x² on [0, 2], a LEFT Riemann sum is:',
+        opts: ['An underestimate', 'An overestimate', 'Always exact', 'Always zero'],
+        ans: 0, why: 'The left endpoint is the lowest value on each subinterval.'
+      },
+      {
+        q: 'For an increasing function like f(x) = x² on [0, 2], a RIGHT Riemann sum is:',
+        opts: ['An underestimate', 'An overestimate', 'Always exact', 'Always negative'],
+        ans: 1, why: 'The right endpoint is the highest value on each subinterval.'
+      },
+      {
+        q: 'For a decreasing function, a LEFT Riemann sum is:',
+        opts: ['An underestimate', 'An overestimate', 'Always exact', 'Impossible'],
+        ans: 1, why: 'When a function decreases, the left endpoint sits above the curve.'
+      },
+      {
+        q: 'What happens to a Riemann sum as n → ∞?',
+        opts: ['It grows to infinity', 'It approaches 0', 'It approaches the exact integral', 'It stays constant'],
+        ans: 2, why: 'Thinner rectangles shrink the error until the sum equals the exact area.'
+      },
+      {
+        q: 'For a concave up curve like x², the Trapezoid rule gives:',
+        opts: ['An overestimate', 'An underestimate', 'Zero error', 'A negative area'],
+        ans: 0, why: 'The secant lines sit slightly above a concave up curve.'
+      }
+    ];
+
+    let qi = 0, score = 0, locked = false;
+    function renderQuiz() {
+      const countEl = document.getElementById('quiz-count');
+      const body = document.getElementById('quiz-body');
+      if (qi >= QUESTIONS.length) {
+        countEl.textContent = 'Done';
+        body.innerHTML = `<div class="score-end"><div class="big">${score} / ${QUESTIONS.length}</div><p style="margin:6px 0 14px;color:#555;">${score === 5 ? 'All 5 right.' : 'Good work. Try again anytime.'}</p><button class="btn active" id="retry">Try again</button></div>`;
+        document.getElementById('retry').onclick = () => { qi = 0; score = 0; locked = false; renderQuiz(); };
+        return;
+      }
+      const item = QUESTIONS[qi];
+      countEl.textContent = `${qi + 1} / ${QUESTIONS.length}`;
+      body.innerHTML = `
+        <div class="quiz-q">${item.q}</div>
+        <div class="quiz-options">${item.opts.map((o, i) => `<button class="opt-btn" data-i="${i}">${o}</button>`).join('')}</div>
+        <div class="quiz-feedback" id="qf"></div>
+        <div class="quiz-nav"><button class="btn active" id="qnext" style="display:none;">${qi === QUESTIONS.length - 1 ? 'See score' : 'Next'}</button></div>
+      `;
+      body.querySelectorAll('.opt-btn').forEach(btn => {
+        btn.onclick = () => {
+          if (locked) return;
+          locked = true;
+          const i = Number(btn.dataset.i);
+          const qf = document.getElementById('qf');
+          body.querySelectorAll('.opt-btn').forEach((b, j) => {
+            b.disabled = true;
+            if (j === item.ans) b.classList.add('correct');
+          });
+          if (i === item.ans) {
+            score++;
+            qf.className = 'quiz-feedback show ok';
+            qf.textContent = 'Correct. ' + item.why;
+          } else {
+            btn.classList.add('wrong');
+            qf.className = 'quiz-feedback show bad';
+            qf.textContent = 'Not quite. ' + item.why;
+          }
+          document.getElementById('qnext').style.display = 'inline-block';
+        };
+      });
+      document.getElementById('qnext').onclick = () => { qi++; locked = false; renderQuiz(); };
+    }
+
+    draw();
+    renderQuiz();
+  </script>
+</body>
+</html>

@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Normal Distribution — Statistics</title>
+  <style>
+:root {
+  --bg: #f8f7f3;
+  --paper: #ffffff;
+  --ink: #111111;
+  --muted: #555555;
+  --line: #d4d2cc;
+  --grid: #e8e6e0;
+  --accent: #1d4e89;
+  --accent-soft: #e6eef7;
+  --ok: #1b6b3a;
+  --ok-soft: #e7f4ec;
+  --bad: #a62626;
+  --bad-soft: #fbeaea;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 18px 14px 48px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+.sheet {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 8px;
+  margin-bottom: 16px;
+}
+
+.subject {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+h1 {
+  font-size: 1.55rem;
+  margin: 2px 0 0;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.back-link {
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+}
+.back-link:hover { color: var(--ink); border-color: var(--ink); }
+
+.panel {
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  padding: 14px;
+  margin-bottom: 16px;
+}
+
+.eq-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.equation {
+  font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.equation .acc { color: var(--accent); }
+
+.status-tag {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 4px 10px;
+  border-radius: 3px;
+}
+
+.graph-wrap {
+  width: 100%;
+  touch-action: none;
+}
+
+svg.graph {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.slider-row {
+  display: grid;
+  grid-template-columns: 100px 1fr 145px;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 560px) {
+  .slider-row {
+    grid-template-columns: 82px 1fr;
+  }
+  .slider-hint {
+    grid-column: 1 / -1;
+    margin-top: -6px;
+  }
+}
+
+.slider-label {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.slider-label span {
+  font-family: "Cambria Math", Georgia, serif;
+  font-style: italic;
+  color: var(--accent);
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  background: var(--line);
+  border-radius: 2px;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1.5px var(--ink);
+  margin-top: -10px;
+}
+
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  background: var(--line);
+  border-radius: 2px;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+
+.slider-hint {
+  font-size: 0.84rem;
+  color: var(--muted);
+  text-align: right;
+}
+@media (max-width: 560px) {
+  .slider-hint { text-align: left; }
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+button.btn {
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 8px 13px;
+  min-height: 40px;
+  border: 1.5px solid var(--ink);
+  background: #ffffff;
+  color: var(--ink);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+button.btn:hover { background: var(--bg); }
+
+button.btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+button.btn-reset {
+  margin-left: auto;
+  border-color: var(--line);
+  color: var(--muted);
+}
+button.btn-reset:hover { border-color: var(--ink); color: var(--ink); }
+
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.stat-item strong {
+  color: var(--ink);
+}
+
+.big-readout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.readout-box {
+  border: 1.5px solid var(--ink);
+  padding: 10px 12px;
+  border-radius: 3px;
+  background: #faf9f6;
+}
+
+.readout-box.accent-box {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.readout-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.readout-val {
+  font-size: 1.65rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.readout-box.accent-box .readout-val { color: var(--accent); }
+
+/* Quiz */
+.quiz-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+
+.quiz-head h2 {
+  font-size: 1.15rem;
+  margin: 0;
+}
+
+.quiz-count {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.quiz-q {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+
+.quiz-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 520px) {
+  .quiz-options { grid-template-columns: 1fr; }
+}
+
+.opt-btn {
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-align: left;
+  padding: 10px 12px;
+  min-height: 44px;
+  border: 1.5px solid var(--ink);
+  background: #ffffff;
+  color: var(--ink);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.opt-btn:hover:not(:disabled) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.opt-btn.correct {
+  background: var(--ok-soft);
+  border-color: var(--ok);
+  color: var(--ok);
+  font-weight: 700;
+}
+
+.opt-btn.wrong {
+  background: var(--bad-soft);
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+.opt-btn:disabled { cursor: default; }
+
+.quiz-feedback {
+  margin-top: 10px;
+  padding: 9px 12px;
+  font-size: 0.92rem;
+  border-radius: 3px;
+  display: none;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.ok { background: var(--ok-soft); border: 1px solid var(--ok); color: var(--ok); }
+.quiz-feedback.bad { background: var(--bad-soft); border: 1px solid var(--bad); color: var(--bad); }
+
+.quiz-nav {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.score-end {
+  text-align: center;
+  padding: 12px 0;
+}
+.score-end .big {
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <header>
+      <div>
+        <div class="subject">Statistics</div>
+        <h1>Normal Distribution</h1>
+      </div>
+      <a class="back-link" href="index.html">All math explorers</a>
+    </header>
+
+    <section class="panel">
+      <div class="big-readout">
+        <div class="readout-box accent-box">
+          <div class="readout-label">Shaded area</div>
+          <div class="readout-val" id="pct-val">68.3%</div>
+        </div>
+        <div class="readout-box">
+          <div class="readout-label">Range (x)</div>
+          <div class="readout-val" id="range-val" style="font-size:1.3rem;padding-top:4px;">−1.0 to 1.0</div>
+        </div>
+        <div class="readout-box">
+          <div class="readout-label">z-scores</div>
+          <div class="readout-val" id="z-val" style="font-size:1.3rem;padding-top:4px;">−1.0 to 1.0</div>
+        </div>
+      </div>
+
+      <div class="graph-wrap">
+        <svg id="graph" class="graph" viewBox="0 0 640 320" aria-label="Normal distribution bell curve"></svg>
+      </div>
+      <div style="font-size:0.8rem;color:#555;margin-top:6px;">Drag the two blue handles on the curve (or use the z sliders below).</div>
+
+      <div class="controls">
+        <div class="slider-row">
+          <label class="slider-label" for="slider-mu"><span>μ</span> = <b id="val-mu">0</b></label>
+          <input type="range" id="slider-mu" min="-50" max="50" step="1" value="0" />
+          <div class="slider-hint">mean (center)</div>
+        </div>
+        <div class="slider-row">
+          <label class="slider-label" for="slider-sig"><span>σ</span> = <b id="val-sig">1</b></label>
+          <input type="range" id="slider-sig" min="1" max="20" step="1" value="1" />
+          <div class="slider-hint">std. dev. (spread)</div>
+        </div>
+        <div class="slider-row">
+          <label class="slider-label" for="slider-z1"><span>z₁</span> = <b id="val-z1">-1</b></label>
+          <input type="range" id="slider-z1" min="-3.5" max="3.5" step="0.1" value="-1" />
+          <div class="slider-hint">left bound</div>
+        </div>
+        <div class="slider-row">
+          <label class="slider-label" for="slider-z2"><span>z₂</span> = <b id="val-z2">1</b></label>
+          <input type="range" id="slider-z2" min="-3.5" max="3.5" step="0.1" value="1" />
+          <div class="slider-hint">right bound</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="quiz-panel">
+      <div class="quiz-head">
+        <h2>Quick check (5 questions)</h2>
+        <div class="quiz-count" id="quiz-count">1 / 5</div>
+      </div>
+      <div id="quiz-body"></div>
+    </section>
+  </div>
+
+  <script>
+    const svg = document.getElementById('graph');
+    const sliderMu = document.getElementById('slider-mu');
+    const sliderSig = document.getElementById('slider-sig');
+    const sliderZ1 = document.getElementById('slider-z1');
+    const sliderZ2 = document.getElementById('slider-z2');
+
+    const W = 640, H = 320;
+    const BASE = 262, TOP = 42, PADL = 32, PADR = 32;
+    const ZMIN = -4, ZMAX = 4;
+
+    const tx = z => PADL + ((z - ZMIN) / (ZMAX - ZMIN)) * (W - PADL - PADR);
+    const pdf = z => Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI);
+    const ty = p => BASE - (p / pdf(0)) * (BASE - TOP);
+
+    // Error function approximation for CDF
+    function erf(x) {
+      const s = Math.sign(x);
+      x = Math.abs(x);
+      const t = 1 / (1 + 0.3275911 * x);
+      const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+      return s * y;
+    }
+    const cdf = z => 0.5 * (1 + erf(z / Math.SQRT2));
+
+    let dragging = null;
+
+    function draw() {
+      const mu = parseFloat(sliderMu.value);
+      const sig = parseFloat(sliderSig.value);
+      let z1 = parseFloat(sliderZ1.value);
+      let z2 = parseFloat(sliderZ2.value);
+      const lo = Math.min(z1, z2), hi = Math.max(z1, z2);
+
+      document.getElementById('val-mu').textContent = mu;
+      document.getElementById('val-sig').textContent = sig;
+      document.getElementById('val-z1').textContent = z1.toFixed(1);
+      document.getElementById('val-z2').textContent = z2.toFixed(1);
+
+      const prob = (cdf(hi) - cdf(lo)) * 100;
+      document.getElementById('pct-val').textContent = prob.toFixed(1) + '%';
+      document.getElementById('z-val').textContent = `${lo.toFixed(1)} to ${hi.toFixed(1)}`;
+      const x1 = mu + lo * sig, x2 = mu + hi * sig;
+      document.getElementById('range-val').textContent = `${x1.toFixed(1)} to ${x2.toFixed(1)}`;
+
+      let s = '';
+
+      // 68-95-99.7 bracket lines above curve
+      const rule = [
+        { z: 1, label: '68%', y: 28 },
+        { z: 2, label: '95%', y: 16 }
+      ];
+      // Show compact legend line at top
+      s += `<text x="${W/2}" y="20" font-size="11.5" font-weight="600" fill="#555" text-anchor="middle">68% within ±1σ   ·   95% within ±2σ   ·   99.7% within ±3σ</text>`;
+
+      // Shaded area polygon
+      let sp = [`${tx(lo).toFixed(1)},${BASE}`];
+      for (let i = 0; i <= 120; i++) {
+        const z = lo + (i / 120) * (hi - lo);
+        sp.push(`${tx(z).toFixed(1)},${ty(pdf(z)).toFixed(1)}`);
+      }
+      sp.push(`${tx(hi).toFixed(1)},${BASE}`);
+      s += `<polygon points="${sp.join(' ')}" fill="rgba(29,78,137,0.28)"/>`;
+
+      // ±1σ, ±2σ, ±3σ dashed vertical lines
+      [-3, -2, -1, 0, 1, 2, 3].forEach(z => {
+        const px = tx(z);
+        const pyTop = ty(pdf(z));
+        s += `<line x1="${px}" y1="${pyTop}" x2="${px}" y2="${BASE}" stroke="${z === 0 ? '#111' : '#b8b5ad'}" stroke-width="${z === 0 ? 1.4 : 1}" stroke-dasharray="${z === 0 ? '' : '3 3'}"/>`;
+        const xVal = mu + z * sig;
+        s += `<text x="${px}" y="${BASE + 16}" font-size="11" font-weight="600" fill="#111" text-anchor="middle">${xVal}</text>`;
+        const lbl = z === 0 ? 'μ' : (z > 0 ? `μ+${z}σ` : `μ−${-z}σ`);
+        s += `<text x="${px}" y="${BASE + 32}" font-size="10.5" fill="#555" text-anchor="middle">${lbl}</text>`;
+      });
+
+      // Baseline
+      s += `<line x1="${PADL}" y1="${BASE}" x2="${W - PADR}" y2="${BASE}" stroke="#111" stroke-width="1.5"/>`;
+
+      // Bell curve
+      let pts = [];
+      for (let i = 0; i <= 200; i++) {
+        const z = ZMIN + (i / 200) * (ZMAX - ZMIN);
+        pts.push(`${tx(z).toFixed(1)},${ty(pdf(z)).toFixed(1)}`);
+      }
+      s += `<polyline points="${pts.join(' ')}" fill="none" stroke="#111111" stroke-width="2.6"/>`;
+
+      // Draggable handles
+      [{ id: 'z1', z: z1 }, { id: 'z2', z: z2 }].forEach(h => {
+        const px = tx(h.z);
+        s += `<line x1="${px}" y1="${TOP}" x2="${px}" y2="${BASE}" stroke="#1d4e89" stroke-width="2"/>`;
+        s += `<circle data-handle="${h.id}" cx="${px}" cy="${BASE}" r="10" fill="#1d4e89" stroke="#ffffff" stroke-width="2.5" style="cursor:ew-resize;"/>`;
+      });
+
+      svg.innerHTML = s;
+    }
+
+    function clientToZ(clientX) {
+      const rect = svg.getBoundingClientRect();
+      const x = ((clientX - rect.left) / rect.width) * W;
+      const z = ZMIN + ((x - PADL) / (W - PADL - PADR)) * (ZMAX - ZMIN);
+      return Math.max(-3.5, Math.min(3.5, Math.round(z * 10) / 10));
+    }
+
+    svg.addEventListener('pointerdown', e => {
+      const handle = e.target.getAttribute('data-handle');
+      if (handle) {
+        dragging = handle;
+        svg.setPointerCapture(e.pointerId);
+      }
+    });
+
+    svg.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const z = clientToZ(e.clientX);
+      if (dragging === 'z1') sliderZ1.value = z;
+      else sliderZ2.value = z;
+      draw();
+    });
+
+    svg.addEventListener('pointerup', () => { dragging = null; });
+    svg.addEventListener('pointercancel', () => { dragging = null; });
+
+    [sliderMu, sliderSig, sliderZ1, sliderZ2].forEach(el => el.addEventListener('input', draw));
+
+    const QUESTIONS = [
+      {
+        q: 'If μ = 100 and σ = 15, about what percent of values fall between 85 and 115?',
+        opts: ['34%', '68%', '95%', '99.7%'],
+        ans: 1, why: '85 to 115 is μ ± 1σ, which contains about 68% of the data.'
+      },
+      {
+        q: 'If μ = 50 and σ = 5, what range holds about 95% of values?',
+        opts: ['45 to 55', '40 to 60', '35 to 65', '50 to 60'],
+        ans: 1, why: '95% falls within μ ± 2σ = 50 ± 10 = 40 to 60.'
+      },
+      {
+        q: 'About what percent of a normal distribution falls above μ?',
+        opts: ['25%', '34%', '50%', '68%'],
+        ans: 2, why: 'The bell curve is symmetric around the mean μ.'
+      },
+      {
+        q: 'If μ = 70 and σ = 10, about what percent of values are between 70 and 80?',
+        opts: ['13.5%', '34%', '68%', '95%'],
+        ans: 1, why: '70 to 80 is half of the 68% region: 68% ÷ 2 = 34%.'
+      },
+      {
+        q: 'About what percent of values fall within μ ± 3σ?',
+        opts: ['68%', '95%', '99.7%', '100%'],
+        ans: 2, why: 'By the empirical rule, 99.7% of values lie within 3 standard deviations.'
+      }
+    ];
+
+    let qi = 0, score = 0, locked = false;
+    function renderQuiz() {
+      const countEl = document.getElementById('quiz-count');
+      const body = document.getElementById('quiz-body');
+      if (qi >= QUESTIONS.length) {
+        countEl.textContent = 'Done';
+        body.innerHTML = `<div class="score-end"><div class="big">${score} / ${QUESTIONS.length}</div><p style="margin:6px 0 14px;color:#555;">${score === 5 ? 'All 5 right.' : 'Good work. Try again anytime.'}</p><button class="btn active" id="retry">Try again</button></div>`;
+        document.getElementById('retry').onclick = () => { qi = 0; score = 0; locked = false; renderQuiz(); };
+        return;
+      }
+      const item = QUESTIONS[qi];
+      countEl.textContent = `${qi + 1} / ${QUESTIONS.length}`;
+      body.innerHTML = `
+        <div class="quiz-q">${item.q}</div>
+        <div class="quiz-options">${item.opts.map((o, i) => `<button class="opt-btn" data-i="${i}">${o}</button>`).join('')}</div>
+        <div class="quiz-feedback" id="qf"></div>
+        <div class="quiz-nav"><button class="btn active" id="qnext" style="display:none;">${qi === QUESTIONS.length - 1 ? 'See score' : 'Next'}</button></div>
+      `;
+      body.querySelectorAll('.opt-btn').forEach(btn => {
+        btn.onclick = () => {
+          if (locked) return;
+          locked = true;
+          const i = Number(btn.dataset.i);
+          const qf = document.getElementById('qf');
+          body.querySelectorAll('.opt-btn').forEach((b, j) => {
+            b.disabled = true;
+            if (j === item.ans) b.classList.add('correct');
+          });
+          if (i === item.ans) {
+            score++;
+            qf.className = 'quiz-feedback show ok';
+            qf.textContent = 'Correct. ' + item.why;
+          } else {
+            btn.classList.add('wrong');
+            qf.className = 'quiz-feedback show bad';
+            qf.textContent = 'Not quite. ' + item.why;
+          }
+          document.getElementById('qnext').style.display = 'inline-block';
+        };
+      });
+      document.getElementById('qnext').onclick = () => { qi++; locked = false; renderQuiz(); };
+    }
+
+    draw();
+    renderQuiz();
+  </script>
+</body>
+</html>
