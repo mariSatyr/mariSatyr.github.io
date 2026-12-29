@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit Circle Explorer</title>
+<style>
+:root{--bg:#faf8f2;--ink:#111;--acc:#1f57b8;--faint:#c9c6bc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Georgia,"Times New Roman",serif;-webkit-tap-highlight-color:transparent}
+main{max-width:1100px;margin:0 auto;padding:12px}
+h1,h2{font-size:1.3rem;margin:4px 0 10px;border-bottom:2px solid var(--ink);padding-bottom:4px}
+.stage{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);justify-items:center}
+.left,.graphs{width:100%;max-width:560px}
+@media(min-width:860px){.stage.two{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center}}
+svg{display:block;width:100%;height:auto;overflow:visible;font-family:Georgia,serif}
+#circle{touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
+input[type=range]{width:100%;height:36px;accent-color:var(--acc);margin:0}
+button{font:inherit;background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);border-radius:3px;padding:8px 14px;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,#circle:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.toggles{display:flex;gap:8px;justify-content:center;margin:6px 0}
+.read{display:grid;grid-template-columns:1fr 1fr 1fr;border:1.5px solid var(--ink);margin:12px 0;width:100%}
+.read div{padding:8px 6px;text-align:center;border-bottom:1px solid var(--faint);min-height:64px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.read div:not(:nth-child(3n)){border-right:1px solid var(--faint)}
+.read small{font-size:.8rem}
+.read b{font-size:1.25rem;font-weight:400}
+.sin,.sin b{color:var(--acc)}
+.signs{display:flex;gap:18px;font-size:1.1rem;flex-wrap:wrap;justify-content:center}
+.read div:nth-child(n+4){border-bottom:0}
+@media(max-width:699px){.read b{font-size:1.1rem}.signs{gap:2px 10px;font-size:1rem}}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;font-size:.9em;margin:0 2px}
+.fr i{font-style:normal;padding:0 3px}
+.fr i+i{border-top:1.5px solid currentColor}
+.g{margin-bottom:8px}
+.hide{display:none}
+#quiz{max-width:560px;margin:28px auto 40px}
+#q{font-size:1.4rem;text-align:center;margin:10px 0;min-height:56px}
+#opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#opts button{min-height:60px;font-size:1.2rem}
+#opts button.right{background:var(--acc);border-color:var(--acc);color:#fff}
+#opts button.wrong{text-decoration:line-through;border-style:dashed}
+#opts button:disabled{cursor:default;color:var(--ink)}
+#opts button.right:disabled{color:#fff}
+#fb{text-align:center;min-height:28px;margin:8px 0;font-size:1.2rem}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<main>
+<h1>Unit Circle</h1>
+<div class="stage" id="stage">
+  <div class="left">
+    <svg id="circle" viewBox="-200 -200 400 400" tabindex="0" role="slider" aria-label="Angle on the unit circle" aria-valuemin="0" aria-valuemax="360"></svg>
+    <input type="range" id="slider" min="0" max="360" step="1" value="30" aria-label="Angle in degrees">
+    <div class="toggles">
+      <button id="tSin" aria-pressed="false">sin graph</button>
+      <button id="tCos" aria-pressed="false">cos graph</button>
+      <button id="tTan" aria-pressed="false">tan graph</button>
+    </div>
+  </div>
+  <div class="graphs hide" id="graphs">
+    <div class="g hide" id="gSinBox"><svg id="gSin" viewBox="0 0 400 170" role="img" aria-label="Sine graph"></svg></div>
+    <div class="g hide" id="gCosBox"><svg id="gCos" viewBox="0 0 400 170" role="img" aria-label="Cosine graph"></svg></div>
+    <div class="g hide" id="gTanBox"><svg id="gTan" viewBox="0 0 400 170" role="img" aria-label="Tangent graph"></svg></div>
+  </div>
+</div>
+
+<div class="read">
+  <div><small>θ</small><b id="deg"></b></div>
+  <div><small>radians</small><b id="rad"></b></div>
+  <div><small>(cos θ, sin θ)</small><b id="pt"></b></div>
+  <div><small>tan θ</small><b id="tan"></b></div>
+  <div><small>quadrant</small><b id="quad"></b></div>
+  <div><small>signs</small><span class="signs" id="signs"></span></div>
+</div>
+
+<section id="quiz">
+  <h2>Check <span id="num" style="float:right"></span></h2>
+  <div id="q"></div>
+  <div id="opts"></div>
+  <div id="fb" aria-live="polite"></div>
+  <div class="row">
+    <button id="see" class="hide">See on circle</button>
+    <button id="next" class="hide">Next</button>
+  </div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const SPECIAL=[0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330];
+const R=140, ACC='#1f57b8', INK='#111', FAINT='#c9c6bc', BG='#faf8f2';
+let th=30;
+
+const frac=(n,d)=>`<span class="fr"><i>${n}</i><i>${d}</i></span>`;
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const rad=d=>d*Math.PI/180;
+const clean=v=>Math.abs(v)<1e-9?0:v;
+const isSpecial=d=>SPECIAL.includes(d%360);
+const dec=v=>v.toFixed(3).replace('-','−');
+
+// exact sin / cos / tan for special angles
+function exact(v){
+  const a=Math.abs(v), s=v<-1e-9?'−':'';
+  const t=[[0,'0'],[.5,frac(1,2)],[Math.SQRT1_2,frac('√2',2)],[Math.sqrt(3)/2,frac('√3',2)],[1,'1'],[Math.sqrt(3)/3,frac('√3',3)],[Math.sqrt(3),'√3']];
+  const hit=t.find(x=>Math.abs(x[0]-a)<1e-6);
+  return hit?(hit[0]===0?'0':s+hit[1]):dec(v);
+}
+const val=(v,d)=>isSpecial(d)?exact(v):dec(clean(v));
+function radExact(d){
+  if(d===0)return '0';
+  const g=gcd(d,180), n=d/g, m=180/g, top=(n===1?'':n)+'π';
+  return m===1?top:frac(top,m);
+}
+const tanText=d=>(d%180===90)?'undefined':val(Math.tan(rad(d)),d);
+function quadrant(d){
+  const a=d%360;
+  if(a%90===0)return ['+x-axis','+y-axis','−x-axis','−y-axis'][a/90];
+  return ['I','II','III','IV'][Math.floor(a/90)];
+}
+function sign(v){v=clean(v);return v>0?'+':v<0?'−':'0'}
+
+// ---------- circle ----------
+const line=(x1,y1,x2,y2,c=INK,w=1,extra='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${extra}/>`;
+const text=(x,y,s,o='')=>`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" ${o}>${s}</text>`;
+const halo=`stroke="${BG}" stroke-width="4" paint-order="stroke"`;
+
+function drawCircle(){
+  const c=clean(Math.cos(rad(th))), s=clean(Math.sin(rad(th)));
+  const x=R*c, y=-R*s;
+  let h=line(-158,0,158,0,FAINT,1.5)+line(0,-158,0,158,FAINT,1.5);
+  h+=`<circle r="${R}" fill="none" stroke="${INK}" stroke-width="2"/>`;
+  SPECIAL.forEach(a=>{
+    const cx=Math.cos(rad(a)), cy=-Math.sin(rad(a)), on=a===th%360;
+    h+=`<circle cx="${R*cx}" cy="${R*cy}" r="4.5" fill="${on?INK:BG}" stroke="${INK}" stroke-width="1.5"/>`;
+    h+=text((R+30)*cx,(R+25)*cy,a+'°',`font-size="13" ${on?'font-weight="bold"':''}`);
+  });
+  // angle arc
+  if(th>0){
+    const r=28;
+    if(th>=360) h+=`<circle r="${r}" fill="none" stroke="${INK}"/>`;
+    else h+=`<path d="M ${r} 0 A ${r} ${r} 0 ${th>180?1:0} 0 ${r*c} ${-r*s}" fill="none" stroke="${INK}" stroke-width="1.3"/>`;
+    const mid=rad(Math.min(th,359)/2);
+    h+=text(42*Math.cos(mid),-42*Math.sin(mid),'θ',`font-size="15" font-style="italic" ${halo}`);
+  }
+  // triangle
+  h+=line(0,0,x,y,INK,2);
+  h+=line(0,0,x,0,INK,5);
+  h+=line(x,0,x,y,ACC,5);
+  if(Math.abs(c)>.15&&Math.abs(s)>.15){
+    const k=10, dx=c>0?-k:k, dy=s>0?-k:k;
+    h+=`<path d="M ${x+dx} 0 V ${dy} H ${x}" fill="none" stroke="${INK}"/>`;
+  }
+  h+=text(x/2 || 0, s>=0?15:-15,'cos θ',`font-size="16" ${halo}`);
+  const out=Math.abs(c)<.72, dir=(c>=0?1:-1)*(out?1:-1);
+  h+=text(x+dir*26, y/2 || 0,'sin θ',`font-size="16" fill="${ACC}" ${halo}`);
+  h+=`<circle cx="${x}" cy="${y}" r="10" fill="${ACC}" stroke="${BG}" stroke-width="2.5"/>`;
+  $('circle').innerHTML=h;
+}
+
+// ---------- graphs ----------
+function drawGraph(id,fn,name,color){
+  const X=d=>40+d*(345/360), Y=v=>85-v*62;
+  let h=line(40,85,392,85,INK,1)+line(40,15,40,155,INK,1);
+  [1,-1].forEach(v=>{h+=line(40,Y(v),385,Y(v),FAINT,1,'stroke-dasharray="4 4"')+text(24,Y(v),v<0?'−1':'1','font-size="14"')});
+  ['π/2','π','3π/2','2π'].forEach((l,i)=>{const gx=X((i+1)*90);h+=line(gx,81,gx,89)+text(gx,162,l,'font-size="14"')});
+  let p='';
+  for(let d=0;d<=th;d++) p+=(d?'L':'M')+X(d).toFixed(1)+' '+Y(fn(rad(d))).toFixed(1);
+  h+=`<path d="${p}" fill="none" stroke="${color}" stroke-width="3"/>`;
+  const v=fn(rad(th));
+  h+=line(X(th),85,X(th),Y(v),color,2)+`<circle cx="${X(th)}" cy="${Y(v)}" r="6" fill="${color}"/>`;
+  h+=text(370,8,name,`font-size="17" fill="${color}"`);
+  $(id).innerHTML=h;
+}
+
+function drawTan(){
+  const X=d=>40+d*(345/360), Y=v=>85-v*16;
+  let h=line(40,85,392,85,INK,1)+line(40,15,40,155,INK,1);
+  [4,1,-1,-4].forEach(v=>{h+=line(40,Y(v),385,Y(v),FAINT,1,'stroke-dasharray="4 4"')+text(24,Y(v),(v<0?'−':'')+Math.abs(v),'font-size="13"')});
+  // asymptotes
+  [90,270].forEach(d=>h+=line(X(d),15,X(d),155,INK,1,'stroke-dasharray="3 5"'));
+  ['π/2','π','3π/2','2π'].forEach((l,i)=>{const gx=X((i+1)*90);h+=line(gx,81,gx,89)+text(gx,166,l,'font-size="14"')});
+  // one piece per branch, cut off at y = ±4
+  const lim=Math.atan(4)*180/Math.PI;
+  [[0,lim],[180-lim,180+lim],[360-lim,360]].forEach(([a,b])=>{
+    if(th<=a)return;
+    const end=Math.min(th,b);
+    let p='';
+    for(let d=a;d<end;d+=1) p+=(p?'L':'M')+X(d).toFixed(1)+' '+Y(Math.tan(rad(d))).toFixed(1);
+    p+=(p?'L':'M')+X(end).toFixed(1)+' '+Y(Math.tan(rad(end))).toFixed(1);
+    h+=`<path d="${p}" fill="none" stroke="${INK}" stroke-width="3"/>`;
+  });
+  const v=Math.tan(rad(th)), x=X(th);
+  if(th%180!==90){
+    if(Math.abs(v)<=4.001) h+=line(x,85,x,Y(v),INK,2)+`<circle cx="${x}" cy="${Y(v)}" r="6" fill="${INK}"/>`;
+    else{ // value is off the graph: arrow at the edge
+      const y=v>0?15:155, k=v>0?10:-10;
+      h+=line(x,85,x,y,INK,2)+`<path d="M ${x} ${y} l -6 ${k} h 12 z" fill="${INK}"/>`;
+    }
+  }
+  h+=text(370,6,'y = tan θ','font-size="17"');
+  $('gTan').innerHTML=h;
+}
+
+function render(){
+  const c=Math.cos(rad(th)), s=Math.sin(rad(th));
+  drawCircle();
+  drawGraph('gSin',Math.sin,'y = sin θ',ACC);
+  drawGraph('gCos',Math.cos,'y = cos θ',INK);
+  drawTan();
+  $('slider').value=th;
+  $('circle').setAttribute('aria-valuenow',th);
+  $('deg').textContent=th+'°';
+  $('rad').innerHTML=radExact(th)+(isSpecial(th)?'':` <small>≈ ${rad(th).toFixed(3)}</small>`);
+  $('pt').innerHTML=`(${val(c,th)}, <span class="sin">${val(s,th)}</span>)`;
+  $('tan').innerHTML=tanText(th);
+  $('quad').textContent=quadrant(th);
+  const t=th%180===90?'undef.':sign(Math.tan(rad(th)));
+  $('signs').innerHTML=`<span class="sin">sin ${sign(s)}</span><span>cos ${sign(c)}</span><span>tan ${t}</span>`;
+}
+function setAngle(d){th=Math.max(0,Math.min(360,Math.round(d)));render()}
+
+// ---------- input ----------
+const svg=$('circle');
+let dragging=false;
+function pos(e){
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  return p;
+}
+function drag(e){
+  const p=pos(e);
+  if(Math.hypot(p.x,p.y)<8)return;
+  let d=(Math.atan2(-p.y,p.x)*180/Math.PI+360)%360;
+  const near=[...SPECIAL,360].find(a=>Math.abs(a-d)<=3);
+  if(near!==undefined)d=near;
+  d=Math.round(d)%360;
+  if(d===0&&th>180)d=360;
+  setAngle(d);
+}
+svg.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  dragging=true; svg.setPointerCapture(e.pointerId);
+  const p=pos(e);
+  // tap on a special-angle dot or its label snaps exactly
+  const hit=SPECIAL.map(a=>{
+    const cx=Math.cos(rad(a)), cy=-Math.sin(rad(a));
+    return {a,d:Math.min(Math.hypot(p.x-R*cx,p.y-R*cy),Math.hypot(p.x-(R+30)*cx,p.y-(R+25)*cy))};
+  }).sort((m,n)=>m.d-n.d)[0];
+  if(hit.d<17)setAngle(hit.a); else drag(e);
+});
+let start=null;
+svg.addEventListener('pointerdown',e=>start={x:e.clientX,y:e.clientY});
+svg.addEventListener('pointermove',e=>{
+  if(!dragging)return;
+  if(start&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<6)return;
+  start=null; drag(e);
+});
+['pointerup','pointercancel','lostpointercapture'].forEach(n=>svg.addEventListener(n,()=>dragging=false));
+svg.addEventListener('keydown',e=>{
+  const step={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];
+  if(step){e.preventDefault();setAngle(th+step)}
+});
+$('slider').addEventListener('input',e=>setAngle(+e.target.value));
+
+[['tSin','gSinBox'],['tCos','gCosBox'],['tTan','gTanBox']].forEach(([b,box])=>$(b).onclick=()=>{
+  const on=$(b).getAttribute('aria-pressed')!=='true';
+  $(b).setAttribute('aria-pressed',on);
+  $(box).classList.toggle('hide',!on);
+  const any=['tSin','tCos','tTan'].some(i=>$(i).getAttribute('aria-pressed')==='true');
+  $('graphs').classList.toggle('hide',!any);
+  $('stage').classList.toggle('two',any);
+});
+
+// ---------- quiz ----------
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let qs,qi,score;
+function makeQuiz(){
+  const angles=shuffle(SPECIAL.filter(a=>a%90)).slice(0,5);
+  qs=shuffle(['sin','sin','cos','cos','quad']).map((type,i)=>({type,a:angles[i],rad:i%2===1}));
+  qi=0;score=0;show();
+}
+function choices(q){
+  if(q.type==='quad')return {right:quadrant(q.a),list:['I','II','III','IV']};
+  const fn=q.type==='sin'?Math.sin:Math.cos, other=q.type==='sin'?Math.cos:Math.sin;
+  const v=fn(rad(q.a)), right=exact(v);
+  // distractors: wrong sign, swapped function, then other special values
+  const pool=[exact(-v),exact(other(rad(q.a))),exact(-other(rad(q.a))),...shuffle([.5,-.5,Math.SQRT1_2,-Math.SQRT1_2,Math.sqrt(3)/2,-Math.sqrt(3)/2]).map(exact)];
+  const list=[right];
+  for(const p of pool){if(list.length<4&&!list.includes(p))list.push(p)}
+  return {right,list:shuffle(list)};
+}
+function show(){
+  const q=qs[qi], {right,list}=choices(q);
+  const ang=q.rad?radExact(q.a):q.a+'°';
+  $('num').textContent=`${qi+1} / 5`;
+  $('q').innerHTML=q.type==='quad'?`Quadrant of ${ang}?`:`${q.type} ${ang} = ?`;
+  $('fb').textContent='';
+  $('see').classList.add('hide');$('next').classList.add('hide');
+  $('opts').innerHTML='';
+  list.forEach(o=>{
+    const b=document.createElement('button');
+    b.innerHTML=o;
+    b.dataset.ok=o===right?'1':'';
+    b.onclick=()=>{
+      [...$('opts').children].forEach(x=>{x.disabled=true;if(x.dataset.ok)x.classList.add('right')});
+      if(o===right){score++;$('fb').textContent='✓ Correct'}
+      else{b.classList.add('wrong');$('fb').textContent='✗ Not quite'}
+      if(qi===4){$('fb').textContent+=` · Score ${score} / 5`;$('next').textContent='New set'}
+      else $('next').textContent='Next';
+      $('see').classList.remove('hide');$('next').classList.remove('hide');
+    };
+    $('opts').appendChild(b);
+  });
+}
+$('next').onclick=()=>{if(qi===4)makeQuiz();else{qi++;show()}};
+$('see').onclick=()=>{setAngle(qs[qi].a);$('stage').scrollIntoView({behavior:'smooth'})};
+
+render();makeQuiz();
+</script>
+</body>
+</html>
