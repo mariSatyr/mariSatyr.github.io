@@ -111,6 +111,27 @@
             background-color: #005662;
         }
 
+        .science-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .science-grid .topic-link-card {
+            max-width: none;
+            margin: 0;
+            width: auto;
+        }
+
+        .science-grid .topic-link-card p {
+            min-height: 3.2em;
+        }
+
+        .science-category {
+            margin-top: 2.5rem;
+        }
+
         /* Footer Styles */
         footer {
             text-align: center;
@@ -141,25 +162,152 @@
             <h2>Science Resources</h2>
             <p class="intro">Welcome to the science hub! Here you'll find curated resources across biology, chemistry, and physics. Click a topic below to explore dedicated modules and activities.</p>
 
-            <!-- BIOLOGY SECTION (Link requested) -->
+            <!-- BIOLOGY -->
             <section id="biology-section">
                 <h3>Biology</h3>
-                <div class="topic-link-card">
-                    <h3>Introduction to Biology</h3>
-                    <p>Explore cells, genetics, ecology, and the foundations of living systems.</p>
-                    <a href="Science/Biology.html" class="view-link">View Biology Resources →</a>
+                <div class="science-grid">
+                    <div class="topic-link-card">
+                        <h3>Introduction to Biology</h3>
+                        <p>Explore cells, genetics, ecology, and the foundations of living systems.</p>
+                        <a href="Science/Biology.html" class="view-link">Open Biology Hub →</a>
+                    </div>
+                    <div class="topic-link-card">
+                        <h3>Cell Structure</h3>
+                        <p>Explore organelles and compare plant and animal cells.</p>
+                        <a href="Science/CellStructure.html" class="view-link">Open Cell Explorer →</a>
+                    </div>
                 </div>
             </section>
 
-            <!-- FUTURE EXPANSION SECTION -->
-            <section id="future-concepts">
-                <h2>Coming Soon: Other Science Topics</h2>
-                <p>I am actively working on new content! Here are some of the areas that will be added soon:</p>
-                <ul class="concept-placeholder-list" style="list-style-type: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
-                    <li style="background-color:#f0f0f0; border:1px solid #ddd; padding:1rem; border-radius:5px; text-align:center; color:#777;"><strong style="color:#555; display:block; margin-bottom:0.5rem;">Chemistry</strong>Atoms, reactions, and matter</li>
-                    <li style="background-color:#f0f0f0; border:1px solid #ddd; padding:1rem; border-radius:5px; text-align:center; color:#777;"><strong style="color:#555; display:block; margin-bottom:0.5rem;">Physics</strong>Motion, forces, energy, and waves</li>
-                    <li style="background-color:#f0f0f0; border:1px solid #ddd; padding:1rem; border-radius:5px; text-align:center; color:#777;"><strong style="color:#555; display:block; margin-bottom:0.5rem;">Earth Science</strong>Rocks, climate, and the planet</li>
-                </ul>
+            <!-- CHEMISTRY -->
+            <section id="chemistry-section" class="science-category">
+                <h3>Chemistry</h3>
+                <div class="science-grid">
+                    <div class="topic-link-card">
+                        <h3>Gas Laws Lab</h3>
+                        <p>Investigate the relationships among pressure, volume, and temperature.</p>
+                        <a href="Science/gas-laws-lab.html" class="view-link">Open Gas Laws Lab →</a>
+                    </div>
+                    <div class="topic-link-card">
+                        <h3>Hess's Law Lab</h3>
+                        <p>Explore enthalpy changes and Hess's Law through an interactive lab.</p>
+                        <a href="Science/hess-law-lab.html" class="view-link">Open Hess's Law Lab →</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ASTRONOMY AND PHYSICS -->
+            <section id="astronomy-section" class="science-category">
+                <h3>Astronomy &amp; Physics</h3>
+                <div class="science-grid">
+                    <div class="topic-link-card">
+                        <h3>Kepler's Laws Explorer</h3>
+                        <p>Explore planetary motion and Kepler's three laws.</p>
+                        <a href="Science/KeplerLawExplorerBetter.html" class="view-link">Open Explorer →</a>
+                    </div>
+                    <div class="topic-link-card">
+                        <h3>Kepler’s Laws</h3>
+                        <p>Practice the principles of orbital motion and elliptical paths.</p>
+                        <a href="Science/Kepler%E2%80%99s%20Laws%20Explorer.html" class="view-link">Open Kepler's Laws →</a>
+                    </div>
+                    <div class="topic-link-card">
+                        <h3>Moon Phases &amp; Eclipses</h3>
+                        <p>Simulate lunar phases and solar and lunar eclipses.</p>
+                        <a href="Science/MoonPhasesandEclipsesSimulator.html" class="view-link">Open Simulator →</a>
+                    </div>
+                    <div class="topic-link-card">
+                        <h3>Sonar Ocean Mapper</h3>
+                        <p>Map the ocean floor using sonar data and an interactive display.</p>
+                        <a href="Science/Sonar%20Ocean%20Mapper.html" class="view-link">Open Sonar Mapper →</a>
+                    </div>
+                    <div class="topic-link-card">
+                        <h3>Sonar Ocean Explorer</h3>
+                        <p>Explore sonar measurements and underwater terrain.</p>
+                        <a href="Science/SonarOceanMapper.html" class="view-link">Open Ocean Explorer →</a>
+                    </div>
+                    <div class="topic-link-card">
+                        <h3>Hubble's Law</h3>
+                        <p>Investigate cosmic expansion and the redshift of galaxies.</p>
+                        <a href="Science/hubbles_law_educational_suite.html" class="view-link">Open Hubble's Law →</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- EARTH SCIENCE -->
+            <section id="earth-science-section" class="science-category">
+                <h3>Earth Science</h3>
+                <div class="science-grid">
+                    <div class="topic-link-card">
+                        <h3>Weathering Race</h3>
+                        <p>Compare weathering processes in a competitive learning activity.</p>
+                        <a href="Science/Weathering%20Race.html" class="view-link">Open Weathering Race →</a>
+                    </div>
+                    <div class="topic-link-card">
+                        <h3>Earth Science Word Bank</h3>
+                        <p>Practice key Earth science terms with an interactive word bank.</p>
+                        <a href="Science/earth_science_test/index.html" class="view-link">Open Earth Practice →</a>
+                    </div>
+                    <div class="topic-link-card">
+                        <h3>VoltWise Home Simulator</h3>
+                        <p>Calculate home electricity use and 24-hour appliance costs.</p>
+                        <a href="Science/earthscience/home_electricity_usage_cost_simulator.html" class="view-link">Open VoltWise →</a>
+                    </div>
+                    <div class="topic-link-card">
+                        <h3>Ocean Floor Explorer</h3>
+                        <p>Discover features, boundaries, and structures beneath the ocean.</p>
+                        <a href="Science/earthscience/index.html" class="view-link">Explore the Ocean Floor →</a>
+                    </div>
+                    <div class="topic-link-card">
+                        <h3>WattWise Simulator</h3>
+                        <p>Model electricity use and understand real-world energy costs.</p>
+                        <a href="Science/earthscience/wattwise-electricity-simulator.html" class="view-link">Open WattWise →</a>
+                    </div>
+                    <div class="topic-link-card">
+                        <h3>Weathering &amp; Erosion Simulator</h3>
+                        <p>Observe how weathering and erosion reshape landscapes.</p>
+                        <a href="Science/interactive_weathering_erosion_simulator.html" class="view-link">Open Simulator →</a>
+                    </div>
+                    <div class="topic-link-card">
+                        <h3>Mineral Field Guide</h3>
+                        <p>Identify minerals using their observable properties.</p>
+                        <a href="Science/mineral-field-guide.html" class="view-link">Open Field Guide →</a>
+                    </div>
+                    <div class="topic-link-card">
+                        <h3>Ocean Floor Explorer</h3>
+                        <p>Navigate ocean-floor features and geological processes.</p>
+                        <a href="Science/ocean-floor-explorer.html" class="view-link">Explore the Seafloor →</a>
+                    </div>
+                    <div class="topic-link-card">
+                        <h3>Plate Boundaries</h3>
+                        <p>Match plate boundaries and explore their landforms and hazards.</p>
+                        <a href="Science/plate-boundaries-drag-and-drop.html" class="view-link">Open Drag-and-Drop →</a>
+                    </div>
+                    <div class="topic-link-card">
+                        <h3>Deep Time Explorer</h3>
+                        <p>Journey from the Precambrian through the Cambrian.</p>
+                        <a href="Science/precambrian/Deep%20Time%20Explorer.html" class="view-link">Explore Deep Time →</a>
+                    </div>
+                    <div class="topic-link-card">
+                        <h3>Rock Cycle Explorer</h3>
+                        <p>Follow rocks through igneous, sedimentary, and metamorphic stages.</p>
+                        <a href="Science/rock-cycle-explorer.html" class="view-link">Open Rock Cycle →</a>
+                    </div>
+                    <div class="topic-link-card">
+                        <h3>Rock Cycle Learning App</h3>
+                        <p>Learn, play, and test your understanding of the rock cycle.</p>
+                        <a href="Science/rock_cycle_interactive_learning_app_best.html" class="view-link">Open Learning App →</a>
+                    </div>
+                    <div class="topic-link-card">
+                        <h3>Tectonic Journey</h3>
+                        <p>Explore plate tectonics and the movement shaping Earth.</p>
+                        <a href="Science/tectonic-journey.html" class="view-link">Begin Tectonic Journey →</a>
+                    </div>
+                    <div class="topic-link-card">
+                        <h3>Journey Through Geologic Time</h3>
+                        <p>Travel across Earth's history and major geologic eras.</p>
+                        <a href="Science/timeline/Journey%20Through%20Geologic%20Time.html" class="view-link">Open Timeline →</a>
+                    </div>
+                </div>
             </section>
 
         </div>
