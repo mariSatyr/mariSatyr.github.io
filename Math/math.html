@@ -149,6 +149,33 @@
             margin-bottom: 0.5rem;
         }
 
+        .math-link-list {
+            list-style: none;
+            padding: 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .math-link-list li {
+            background: #f4fafa;
+            border: 1px solid #d7eaea;
+            border-radius: 6px;
+        }
+
+        .math-link-list a {
+            display: block;
+            min-height: 3.5em;
+            padding: 0.9rem;
+            color: #005662;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .math-link-list a:hover {
+            text-decoration: underline;
+        }
+
         /* Footer Styles */
         footer {
             text-align: center;
@@ -183,86 +210,118 @@
             <h2>Math Resources</h2>
             <p class="intro">Welcome to my curated collection of mathematics resources! This page acts as a central hub for various topics we explore in depth. Select a concept below to get started.</p>
 
-            <!-- STATISTICS SECTION -->
             <section class="section">
-                <h3>Statistics</h3>
-                <div class="topic-link-card">
-                    <h3>The Normal Distribution</h3>
-                    <p>Explore concepts of the bell curve, standard deviation, and Z-scores.</p>
-                    <a href="https://marisatyr.github.io/Math/NormalDistribution.html" class="view-link">View Module →</a>
-                </div>
+                <h3>Assessment &amp; Foundations</h3>
+                <ul class="math-link-list">
+                    <li><a href="Assessment/Math%20Level%20Finder.html">Math Level Finder</a></li>
+                    <li><a href="museum-math-guide.html">Museum Trip Math: Guided Practice</a></li>
+                    <li><a href="two-step-equations.html">Two-Step Equations Practice</a></li>
+                    <li><a href="blueprint-algebra.html">Blueprint Algebra: Distributive Property Workshop</a></li>
+                    <li><a href="long-division-lab.html">Let's Learn Long Division</a></li>
+                    <li><a href="number-line-adder.html">Number Line: Add &amp; Subtract Positive and Negative Numbers</a></li>
+                    <li><a href="foil-lab.html">FOIL Lab: Multiplying Binomials</a></li>
+                    <li><a href="factor-lab.html">Factor Lab: Factoring x² + bx + c</a></li>
+                    <li><a href="factor-lab%20(1).html">Factor Lab (Alternate): Factoring x² + bx + c</a></li>
+                    <li><a href="exponent-explorers.html">Exponent Explorers</a></li>
+                </ul>
             </section>
 
-            <!-- ALGEBRA 2 SECTION -->
             <section class="section">
-                <h3>Algebra 2</h3>
-                <div class="topic-link-card">
-                    <h3>Finding Maximum & Minimum</h3>
-                    <p>Learn how to find the maximum and minimum values of functions in Algebra 2.</p>
-                    <a href="https://marisatyr.github.io/Math/Algebra2/Alg2_max_min.html" class="view-link">View Module →</a>
-                </div>
+                <h3>Arithmetic &amp; Pre-Algebra</h3>
+                <ul class="math-link-list">
+                    <li><a href="ISEELower/fraction-explorer.html">Fraction Pizza Explorer</a></li>
+                    <li><a href="Pre-algebra/fraction-number-line.html">Fraction Number Line</a></li>
+                    <li><a href="Pre-algebra/multiply-decimals.html">Multiply Decimals Step by Step</a></li>
+                    <li><a href="Pre-algebra/exponent-explorers.html">Exponent Explorers</a></li>
+                    <li><a href="Pre-algebra/circles-walkthrough.html">Circles Unit Walkthrough</a></li>
+                    <li><a href="Pre-algebra/Pizza%20Party_%20Area%20of%20Circles%20(step-by-step).html">Pizza Party: Area of Circles</a></li>
+                    <li><a href="Pre-algebra/PizzaParty_%20AreaofCircles.html">Pizza Party: Area of Circles (Alternate)</a></li>
+                    <li><a href="Pre-algebra/SurfaceAreaStep-byStepSolver2.html">Surface Area Step-by-Step Solver</a></li>
+                    <li><a href="Pre-algebra/two-step-equations.html">Two-Step Equations Practice</a></li>
+                    <li><a href="Pre-algebra/Two_Step_Equations_Coach.html">Two-Step Equations Coach</a></li>
+                    <li><a href="Pre-algebra/Inequality_Step_Coach.html">Inequality Step Coach</a></li>
+                    <li><a href="Pre-algebra/inequality-workshop.html">Inequality Workshop</a></li>
+                    <li><a href="Pre-algebra/graphing-lines.html">Graphing Lines, Step by Step</a></li>
+                    <li><a href="Pre-algebra/Graphing%20Lines%20in%20Slope-Intercept%20Form_%20Step%20by%20Step.html">Graphing Lines in Slope-Intercept Form: Step by Step</a></li>
+                    <li><a href="Pre-algebra/crock-pot-solution-guide.html">Crock Pot Caper: Solving Guide</a></li>
+                </ul>
             </section>
 
-            <!-- PRE-ALGEBRA SECTION -->
             <section class="section">
-                <h3>Pre Algebra</h3>
-                <div class="modules-grid">
-                    <div class="topic-link-card">
-                        <h3>Museum Math</h3>
-                        <p>Explore mathematical concepts through museum exhibits and real-world applications.</p>
-                        <a href="https://marisatyr.github.io/Math/PreAlgebra/museum-math.html" class="view-link">View Module →</a>
-                    </div>
-                    <div class="topic-link-card">
-                        <h3>Number Line Adder</h3>
-                        <p>Master addition on the number line with interactive visualizations.</p>
-                        <a href="https://marisatyr.github.io/Math/PreAlgebra/number-line-adder.html" class="view-link">View Module →</a>
-                    </div>
-                    <div class="topic-link-card">
-                        <h3>FOIL Lab</h3>
-                        <p>Practice multiplying binomials using the FOIL method step-by-step.</p>
-                        <a href="https://marisatyr.github.io/Math/PreAlgebra/foil-lab.html" class="view-link">View Module →</a>
-                    </div>
-                    <div class="topic-link-card">
-                        <h3>Factor Lab</h3>
-                        <p>Learn factorization techniques through guided practice and exploration.</p>
-                        <a href="https://marisatyr.github.io/Math/PreAlgebra/factor-lab.html" class="view-link">View Module →</a>
-                    </div>
-                </div>
+                <h3>Algebra</h3>
+                <ul class="math-link-list">
+                    <li><a href="algebra/Two-Step%20Equations_%20Step%20by%20Step.html">Two-Step Equations: Step by Step</a></li>
+                    <li><a href="algebra/Two-Step%20Equations_%20You%20Solve%20It%20Step%20by%20Step.html">Two-Step Equations: You Solve It Step by Step</a></li>
+                    <li><a href="algebra/algebra_1_multi_step_inequalities_tutor.html">Algebra 1: Multi-Step Inequalities Tutor</a></li>
+                    <li><a href="algebra/graphing-lines-helper.html">Graphing Lines in Slope-Intercept Form: Step by Step</a></li>
+                    <li><a href="math-explorers/parabola-explorer.html">Parabola Explorer</a></li>
+                    <li><a href="math-explorers/function-transformations.html">Function Transformations</a></li>
+                    <li><a href="peaks_and_valleys.html">Peaks &amp; Valleys: Extrema and Intervals</a></li>
+                    <li><a href="Alg2_max_min.html">Peaks &amp; Valleys: Explore Extrema</a></li>
+                </ul>
             </section>
 
-            <!-- GEOMETRY SECTION -->
+            <section class="section">
+                <h3>Algebra 2 &amp; Trigonometry</h3>
+                <ul class="math-link-list">
+                    <li><a href="algebra2Trig/Alg2_max_min.html">Peaks &amp; Valleys: Explore Extrema</a></li>
+                    <li><a href="algebra2Trig/FunctionTransformationsLabEvenBetter.html">Function Transformations Lab</a></li>
+                    <li><a href="algebra2Trig/SOH%20CAH%20TOA%20Explorer.html">SOH CAH TOA Explorer</a></li>
+                    <li><a href="algebra2Trig/SyntheticDivisionStepbyStep.html">Synthetic Division, Step by Step</a></li>
+                    <li><a href="algebra2Trig/conic-sections-3d.html">Slicing a Cone: Conic Sections in 3D</a></li>
+                    <li><a href="algebra2Trig/unit-circle-better.html">Unit Circle Explorer</a></li>
+                    <li><a href="algebra2Trig/4-4%20Rational%20Expressions_%20Step%20by%20Step.html">4-4 Rational Expressions: Step by Step</a></li>
+                    <li><a href="cones-spheres.html">Cones &amp; Spheres: Working Drawings</a></li>
+                </ul>
+            </section>
+
             <section class="section">
                 <h3>Geometry</h3>
-                <p style="color: #888; font-style: italic;">Coming soon! Check back for geometry modules.</p>
+                <ul class="math-link-list">
+                    <li><a href="Geometry/3Dshapes.html">Cones &amp; Spheres: Working Drawings</a></li>
+                    <li><a href="Geometry/Transformation_Lab.html">Transformation Lab</a></li>
+                    <li><a href="Geometry/TriangleCongruence.html">Triangle Congruence Lab</a></li>
+                    <li><a href="Geometry/Unroll%20It_%20Surface%20Area%20Visualizer.html">Unroll It: Surface Area Visualizer</a></li>
+                    <li><a href="Geometry/Volume%20Visualizer.html">Volume Visualizer</a></li>
+                    <li><a href="Geometry/slicing-solids-3d.html">Slicing Solids: Cross-Sections in 3D</a></li>
+                    <li><a href="Geometry/triangle_twins_altitude_similar_triangles.html">Triangle Twins: Altitude &amp; Similar Triangles</a></li>
+                </ul>
             </section>
 
-            <!-- ARITHMETIC SECTION -->
             <section class="section">
-                <h3>Arithmetic</h3>
-                <div class="topic-link-card">
-                    <h3>Long Division Lab</h3>
-                    <p>Master long division step-by-step with interactive guided practice.</p>
-                    <a href="https://marisatyr.github.io/Math/long-division-lab.html" class="view-link">View Module →</a>
-                </div>
+                <h3>Statistics &amp; Calculus</h3>
+                <ul class="math-link-list">
+                    <li><a href="NormalDistribution.html">Normal-Curve Explorer</a></li>
+                    <li><a href="normal-curve-explorer.html">Normal-Curve Explorer (Alternate)</a></li>
+                    <li><a href="normal-curve-explorer-bettercurves.html">Normal-Curve Explorer: Better Curves</a></li>
+                    <li><a href="normal-curve-explorer_withskewedleftskewright.html">Normal-Curve Explorer with Skewed Distributions</a></li>
+                    <li><a href="math-explorers/normal-distribution.html">Normal Distribution</a></li>
+                    <li><a href="math-explorers/riemann-sums.html">Riemann Sums</a></li>
+                </ul>
             </section>
 
-            <!-- FUTURE EXPANSION SECTION -->
-            <section id="future-concepts">
-                <h2>Coming Soon: Other Math Concepts</h2>
-                <p>I am actively working on new content! Here are some of the areas that will be added soon:</p>
-                <ul class="concept-placeholder-list">
-                    <li class="placeholder-item">
-                        <strong>Geometry Basics</strong>
-                        (Theorems, shape properties, and proofs)
-                    </li>
-                    <li class="placeholder-item">
-                        <strong>Calculus Introduction</strong>
-                        (Limits, derivatives, and integral concepts)
-                    </li>
-                    <li class="placeholder-item">
-                        <strong>Trigonometry Review</strong>
-                        (Sine/cosine functions, unit circle, and identities)
-                    </li>
+            <section class="section">
+                <h3>Fractions, Percents &amp; Probability</h3>
+                <ul class="math-link-list">
+                    <li><a href="Percent%20Problems_%20Step%20by%20Step.html">Percent Problems: Step by Step</a></li>
+                    <li><a href="percent-pong.html">Percent Power: Solve &amp; Play</a></li>
+                    <li><a href="percent-pong-steps.html">Percent Power: Step by Step</a></li>
+                    <li><a href="fraction-percent-pong.html">Match &amp; Pong: Fractions and Percents</a></li>
+                    <li><a href="MSMath/Coin%20Flip%20Probability%20Lab.html">Coin Flip Probability Lab</a></li>
+                    <li><a href="MSMath/Build%20a%20Spinner%20Game.html">Build a Spinner Game</a></li>
+                    <li><a href="games/Fraction%20Bubble%20Shooter.html">Fraction Bubble Shooter</a></li>
+                    <li><a href="games/FractionBubbleShooter.html">Fraction Bubble Shooter (Alternate)</a></li>
+                    <li><a href="games/PrimeDash.html">Prime Dash</a></li>
+                </ul>
+            </section>
+
+            <section class="section">
+                <h3>Math Games &amp; Math Explorers</h3>
+                <ul class="math-link-list">
+                    <li><a href="math-tetris.html">Math Tetris: Fractions, Decimals &amp; Percents</a></li>
+                    <li><a href="math-explorers/index.html">Interactive Math Explorers</a></li>
+                    <li><a href="MSMath/gemini-code-1793725909089.html">Geometry Horror: The Missing Watch &amp; The Hamster Wife</a></li>
+                    <li><a href="MSMath/gemini-code-1793726212066.html">Geometry Horror (Alternate): The Missing Watch &amp; The Hamster Wife</a></li>
                 </ul>
             </section>
 
